@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anatomy of a vortex spinning machine</title>
+<meta name="claude:search" content="An interactive 3D explainer of an air vortex spinning machine, modelled loosely on Murata VORTEX. Scroll from the whole machine through one spinning unit and its parts, drag to rotate, pull the parts apart, and change delivery speed.">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#e4ebe9;--ink:#10282c;--soft:#47636a;--accent:#a4471c;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e2226;--ink:#edf4f2;--soft:#a3bcbc;--accent:#ffa06b;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e2226;--ink:#edf4f2;--soft:#a3bcbc;--accent:#ffa06b;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 18px/1.55 Newsreader,Georgia,serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+main{position:relative;pointer-events:none}
+section{min-height:100vh;display:flex;align-items:center;padding:0 5vw}
+section div{max-width:25rem;pointer-events:auto}
+h1,h2{font-weight:500;line-height:1.08;margin:0 0 .6rem}h1{font-size:clamp(2.5rem,6vw,4.2rem)}h2{font-size:1.9rem}
+p{margin:.5rem 0}ul{padding-left:1.1rem;margin:.5rem 0;color:var(--soft);font-size:.95em}
+input{width:100%;accent-color:var(--accent)}b{font-weight:500;color:var(--accent)}
+#ex{position:fixed;right:4vw;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(220px,50vw);z-index:2;font-size:.95rem}
+@media(max-width:700px){section{align-items:flex-end;padding:0 14px 90px}section div{background:color-mix(in srgb,var(--bg) 87%,transparent);padding:12px 16px;font-size:15px}h2{font-size:1.4rem}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="3D model of a vortex spinning machine. Drag to rotate."></canvas>
+<main>
+<section data-v="0,34,0,0,1"><div><h1>Anatomy of a vortex spinning machine</h1><p>Murata’s VORTEX turns drawn sliver straight into wound yarn packages, doing the work of roving, spinning and winding on one machine. The 870 EX delivers up to 550 m/min.</p></div></section>
+<section data-v="0,30,.7,0,1"><div><h2>The whole machine</h2><ul><li>Independent spinning units line both sides.</li><li>End frames hold the drives, suction and controls.</li><li>Travelling carriages rejoin broken yarn and doff full packages.</li><li>Sliver cans feed the units.</li></ul><p>This model is simplified and shows fewer units than a real machine.</p></div></section>
+<section data-v="1,19,.5,0,0"><div><h2>One spinning unit</h2><p>Fibre travels from top to bottom: drafting, air nozzle, delivery, clearer, then winding. Keep scrolling to meet each part.</p></div></section>
+<section data-v="4,9,.9,1,0"><div><h2>Sliver feed and drafting</h2><p>Four roller pairs stretch a thick sliver into a thin ribbon of fibres.</p><ul><li>Back, third, middle and front rollers, each faster than the last</li><li>Aprons on the middle pair control short fibres</li><li>Total draft is often well over 100</li></ul></div></section>
+<section data-v="1.7,6,.9,2,0"><div><h2>Air jet nozzle</h2><p>Compressed air, around 0.5 MPa, enters through angled holes and forms a whirling vortex. Fibre front ends are drawn into the yarn core while the loose tail ends are flung around it.</p></div></section>
+<section data-v=".7,5.5,.9,3,0"><div><h2>Hollow spindle</h2><p>The stationary spindle has a fine channel, about 1 mm at the tip. The loose tails wrap over its tip and twist around the straight core as the yarn is pulled through.</p><p>Nothing mechanical has to spin the yarn, which is why it can run so fast.</p></div></section>
+<section data-v="-.7,7,.8,4,0"><div><h2>Delivery and yarn clearer</h2><p>The yarn is drawn out of the spindle and passes a sensor that watches for thick places, thin places and foreign fibres. A faulty length is cut out and the ends are spliced.</p></div></section>
+<section data-v="-2.2,7,.8,5,0"><div><h2>Friction roller</h2><p>This roller holds a small reserve of yarn. It evens out tension changes before winding, so the package builds consistently.</p></div></section>
+<section data-v="-4.4,9,.6,6,0"><div><h2>Winding</h2><p>A drum turns the package while a traverse guide lays the yarn from side to side. The result is a cone or cheese ready for knitting or weaving, with no separate winder.</p></div></section>
+<section data-v="-1,19,1.2,7,0"><div><h2>Splicer and doffer</h2><p>When a yarn breaks or is cut, a travelling carriage finds both ends and splices them. Another removes full packages and starts empty tubes.</p></div></section>
+<section data-v="0,20,.4,0,0"><div><h2>Run it</h2><label>Delivery speed <b id="rv"></b><input id="r" type="range" min="200" max="550" step="10" value="450"></label><p>One unit winds <b id="km"></b> in an hour. For Ne 30 yarn that is <b id="kg"></b>, at 100% efficiency.</p><p>The animation is slowed so you can follow it.</p></div></section>
+</main>
+<label id="ex">Pull apart<input id="e" type="range" min="0" max="100" value="0"></label>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),T=THREE,r=$('r');
+function calc(){const v=+r.value,m=v*60;$('rv').textContent=v+' m/min';$('km').textContent=(m/1000).toFixed(1)+' km';$('kg').textContent=(m*590.5/30/1e6).toFixed(2)+' kg'}r.oninput=calc;calc();
+const cv=$('c'),R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+const S=new T.Scene(),C=new T.PerspectiveCamera(36,1,.1,200),U=new T.Group(),F=new T.Group();S.add(U,F);
+S.add(new T.HemisphereLight(0xffffff,0x335555,.8));const L=new T.DirectionalLight(0xffffff,.8);L.position.set(5,8,7);S.add(L);
+const parts=[],spins=[];
+function part(i,off){const g=new T.Group();g.userData={i,off:new T.Vector3(...off),m:[]};U.add(g);parts.push(g);return g}
+const mat=c=>new T.MeshStandardMaterial({color:c,metalness:.4,roughness:.45,transparent:true});
+function add(g,geo,c,x=0,y=0,z=0,p=g){const m=mat(c);if(g.userData.m)g.userData.m.push(m);const o=new T.Mesh(geo,m);o.position.set(x,y,z);p.add(o);return o}
+const cyl=(a,b,h,open)=>new T.CylinderGeometry(a,b,h,32,1,open),box=(a,b,c)=>new T.BoxGeometry(a,b,c),tor=(a,b)=>new T.TorusGeometry(a,b,10,40);
+const steel=0xaab9bd,dark=0x40585e,cream=0xf3ead2,org=0xd9753b,brass=0xc9a24b,teal=0x2f8f8a;
+function roller(g,y,z,rad,c,k){const w=new T.Group();w.position.set(0,y,z);g.add(w);add(g,cyl(rad,rad,1.2),c,0,0,0,w).rotation.z=Math.PI/2;add(g,box(1.22,.04,rad*2.03),dark,0,0,0,w);spins.push([w,k])}
+// drafting
+[[6,-.9,1],[5.1,-.6,2],[4.2,-.3,4],[3.3,0,8]].forEach(([y,z,k],i)=>{const g=part(1,[0,(3-i)*.35,0]);
+roller(g,y,z-.27,.25,steel,k);const top=part(1,[0,(3-i)*.35,1.5]);roller(top,y,z+.27,.26,org,-k);
+if(i==2)[g,top].forEach((q,j)=>{const a=add(q,tor(.3,.035),0x1d2a2e,0,y+.08,z+(j?.27:-.27));a.rotation.y=Math.PI/2;a.scale.x=1.4})});
+const can=part(1,[-1.5,0,-1]);add(can,cyl(1.2,1.2,3.6,true),teal,0,-3.5,-4).material.side=2;add(can,tor(1.2,.08),steel,0,-1.7,-4).rotation.x=Math.PI/2;
+// nozzle, shown cut open at the front
+const noz=part(2,[-2,0,.6]);add(noz,new T.CylinderGeometry(.65,.65,1,32,1,true,Math.PI*.35,Math.PI*1.3),brass,0,2.1,0).material.side=2;
+add(noz,tor(.65,.05),brass,0,2.6,0).rotation.x=Math.PI/2;[-1,1].forEach(s=>add(noz,cyl(.1,.1,1),steel,s*.95,2.15,0).rotation.z=s*1.15);
+add(noz,cyl(.3,.08,.45,true),cream,0,2.72,0).material.side=2;
+const spd=part(3,[2,0,.6]);add(spd,cyl(.08,.34,.9,true),steel,0,1.35,0).material.side=2;add(spd,cyl(.34,.34,.7,true),dark,0,.55,0);
+// delivery, clearer
+const del=part(4,[0,0,1.8]);roller(del,-.3,-.25,.22,steel,6);roller(del,-.3,.25,.22,org,-6);
+add(del,box(.7,.5,.15),dark,0,-1.1,-.18);add(del,box(.7,.5,.15),dark,0,-1.1,.18);add(del,box(.12,.12,.05),0x66ffcc,0,-1.1,.28);
+const fr=part(5,[-1.8,0,1]);roller(fr,-2.2,-.36,.33,steel,5);add(fr,box(.3,.3,1),dark,.8,-2.2,-.8);
+// winding
+const win=part(6,[0,-1,1.6]),pk=new T.Group();pk.position.set(0,-4.2,.1);win.add(pk);
+add(win,cyl(1,.9,1.7),cream,0,0,0,pk).rotation.z=Math.PI/2;add(win,cyl(.22,.22,2.3),teal,0,0,0,pk).rotation.z=Math.PI/2;
+for(let i=0;i<8;i++)add(win,box(1.6,.03,.03),0xcbbf9d,0,Math.cos(i*.785)*.97,Math.sin(i*.785)*.97,pk);
+roller(win,-5.75,.1,.5,dark,-4);[-1.25,1.25].forEach(x=>add(win,box(.12,1.9,.3),steel,x,-5,.1));
+const tg=add(win,tor(.09,.03),brass,0,-3.05,.55);
+const car=part(7,[3,0,1.5]);add(car,box(1.2,1.5,1),teal,2.3,-1.2,.4);add(car,box(1.7,.12,.12),steel,1.1,-1.2,.6);add(car,box(1.2,1,1),org,2.3,-4.6,.4);add(car,box(1.4,.12,.12),steel,1.3,-4.6,.6);
+[-.2,-3.6,-5.6].forEach(y=>add(car,box(5,.1,.1),dark,1,y,-.6));
+// whole machine
+const G=(c,w,h,d,x,y,z)=>add(F,box(w,h,d),c,x,y,z);
+[-10.5,10.5].forEach(x=>{G(teal,2.4,7,3.4,x,0,0);G(0x16282c,1.6,1.2,.1,x,1.6,1.75)});
+G(dark,19,.4,2.6,0,3.3,0);G(dark,19,.4,2.6,0,-3.4,0);G(steel,19,5,.3,0,0,0);
+for(let i=0;i<16;i++)[-1,1].forEach(s=>{const x=-8.4+i*1.12;G(org,.7,.45,.5,x,2.4,s*.7);G(brass,.3,.5,.3,x,1.5,s*.7);G(dark,.7,.3,.4,x,.3,s*.7);
+add(F,cyl(.45,.45,.65),cream,x,-1.8,s*1).rotation.z=Math.PI/2;if(i%2)add(F,cyl(.8,.8,2.2),teal,x,-2.6,s*3.2)});
+G(org,1.4,1.6,1,3,-.6,1.9);
+// yarn and vortex
+function line(n,c){const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3));const l=new T.Line(g,new T.LineBasicMaterial({color:c,transparent:true}));l.frustumCulled=false;U.add(l);return l}
+function set(l,p){const a=l.geometry.attributes.position;p.forEach((q,i)=>a.setXYZ(i,...q));a.needsUpdate=true}
+const yarn=line(11,0xfff2cc),whirl=[...Array(8)].map(()=>line(30,0xffd58a));
+const secs=[...document.querySelectorAll('section')];
+let yaw=.5,pitch=.12,drag,t=0,last=0,e=0,cur=[0,34,0];
+cv.onpointerdown=v=>{drag=[v.clientX,v.clientY];cv.setPointerCapture(v.pointerId)};
+cv.onpointermove=v=>{if(!drag)return;yaw-=(v.clientX-drag[0])*.008;pitch=Math.max(-.5,Math.min(.8,pitch+(v.clientY-drag[1])*.005));drag=[v.clientX,v.clientY]};
+cv.onpointerup=cv.onpointercancel=()=>drag=null;
+function size(){const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.setViewOffset(w,h,w>700?-w*.18:0,w>700?0:h*.18,w,h)}addEventListener('resize',size);size();
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function frame(ms){const dt=Math.min((ms-last)/1000,.05);last=ms;if(!still)t+=dt*r.value/450;
+let n=0,best=1e9;secs.forEach((s,i)=>{const b=s.getBoundingClientRect(),d=Math.abs(b.top+b.height/2-innerHeight/2);if(d<best){best=d;n=i}});
+const v=secs[n].dataset.v.split(',').map(Number);cur=cur.map((c,i)=>c+(v[i]-c)*.07);
+F.visible=!!v[4];U.visible=!v[4];e+=($('e').value/100-e)*.12;
+parts.forEach(g=>{g.position.copy(g.userData.off).multiplyScalar(e);g.userData.m.forEach(m=>{const on=g.userData.i==v[3];m.emissive.setHex(on?0x4a2408:0);m.opacity=!v[3]||on?1:.28})});
+spins.forEach(([w,k])=>w.rotation.x=t*k*.5);pk.rotation.x=t*2;
+const tx=Math.sin(t*4)*.75;tg.position.x=tx;
+set(yarn,[[0,-1.7,-4],[0,6.6,-1.5],[0,6,-.9],[0,4.2,-.3],[0,3.3,0],[0,1.8,0],[0,-.3,0],[0,-1.1,0],[0,-2.2,0],[tx,-3.05,.55],[tx,-4.2,1.1]]);
+whirl.forEach((l,k)=>set(l,[...Array(30)].map((_,i)=>{const u=i/29,a=k*.785+u*5+t*9,q=.05+u*.48;return[Math.cos(a)*q,1.85+Math.sin(u*Math.PI)*.5-u*.3,Math.sin(a)*q]})));
+[yarn,...whirl].forEach(l=>l.material.opacity=Math.max(0,1-e*4));
+const d=cur[1]*(innerWidth<700?(v[4]?1.8:1.35):1),a=yaw+cur[2];
+C.position.set(Math.sin(a)*Math.cos(pitch)*d,cur[0]+Math.sin(pitch)*d,Math.cos(a)*Math.cos(pitch)*d);C.lookAt(0,cur[0],0);
+R.render(S,C);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

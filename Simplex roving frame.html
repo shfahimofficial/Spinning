@@ -1,0 +1,312 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Simplex roving frame</title>
+<meta name="claude:search" content="A scroll-driven 3D walkthrough of a simplex roving frame (fly frame), the textile machine that turns drawn sliver into twisted roving. The camera moves through the creel, drafting rollers, flyer, bobbin, builder motion and drive, with part labels and typical specifications. Drag to orbit on desktop. Looks like an engineering teardown on drafting-paper grey.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout: full-bleed WebGL scene fixed behind; one text panel per stage scrolls over it, scene is shifted right (desktop) or up (phone) so the machine stays clear of the panel. */
+:root{
+  --bg:#dde5ec; --ink:#12202c; --mute:#445666; --line:rgba(18,32,44,.2);
+  --panel:rgba(238,243,247,.86); --accent:#a3441a; --pin:#12202c; --pinbg:rgba(238,243,247,.92);
+  --display:'Big Shoulders Display','Arial Narrow',Impact,sans-serif;
+  --text:'IBM Plex Sans',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1924; --ink:#e8eff5; --mute:#9db0c1; --line:rgba(232,239,245,.2);
+  --panel:rgba(13,25,36,.84); --accent:#f2a363; --pin:#e8eff5; --pinbg:rgba(13,25,36,.9); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1924; --ink:#e8eff5; --mute:#9db0c1; --line:rgba(232,239,245,.2);
+  --panel:rgba(13,25,36,.84); --accent:#f2a363; --pin:#e8eff5; --pinbg:rgba(13,25,36,.9); color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--text);font-size:15px;line-height:1.55}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+.brand{position:fixed;z-index:5;top:calc(env(safe-area-inset-top,0px) + 12px);left:max(16px,env(safe-area-inset-left,0px));font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);pointer-events:none}
+.bar{position:fixed;z-index:5;top:0;left:0;height:3px;width:0;background:var(--accent)}
+nav{position:fixed;z-index:5;right:max(12px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px}
+nav button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:5px 2px;font:500 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+nav button i{width:9px;height:9px;border:1.5px solid var(--mute);border-radius:50%;flex:none}
+nav button span{opacity:0;transition:opacity .2s}
+nav button:hover span,nav button:focus-visible span{opacity:1}
+nav button[aria-current="true"] i{background:var(--accent);border-color:var(--accent)}
+nav button[aria-current="true"] span{opacity:1;color:var(--ink)}
+nav button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{position:relative;z-index:2;pointer-events:none}
+.stage{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding-block:14vh;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.panel{pointer-events:auto;width:min(27rem,100%);margin-left:clamp(0px,3vw,48px);background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);padding:22px 22px 20px;min-width:0}
+.eyebrow{font:500 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+h2{font:800 clamp(34px,5vw,50px)/.95 var(--display);text-transform:uppercase;letter-spacing:.01em;margin:0 0 12px;text-wrap:balance}
+.intro h2{font-size:clamp(44px,7vw,72px)}
+.lede{margin:0 0 16px;max-width:65ch}
+.specs{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;margin:0 0 16px;padding:12px 0;border-block:1px solid var(--line);font-size:13px}
+.specs dt{font:400 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding-top:2px}
+.specs dd{margin:0;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12.5px}
+details summary{cursor:pointer;font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:2px 0 8px}
+details summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.parts{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.parts li{display:grid;gap:1px;font-size:13.5px}
+.parts b{font-weight:500}
+.parts span{color:var(--mute);font-size:13px}
+.note{margin:14px 0 0;font:400 11px/1.5 var(--mono);color:var(--mute)}
+.pins{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.pin{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;opacity:0;transition:opacity .35s;will-change:transform;white-space:nowrap}
+.pin.on{opacity:1}
+.pin i{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--pinbg);flex:none}
+.pin em{font:500 11px var(--mono);font-style:normal;letter-spacing:.06em;text-transform:uppercase;background:var(--pinbg);color:var(--pin);padding:3px 7px;border:1px solid var(--line)}
+.hint{position:fixed;z-index:4;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);right:max(16px,env(safe-area-inset-right,0px));font:400 11px var(--mono);color:var(--mute);letter-spacing:.06em;pointer-events:none}
+.nogl{position:fixed;z-index:1;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--mute);font:400 13px var(--mono)}
+body.nogl-on .nogl{display:flex}
+@media (max-width:880px){
+  .stage{align-items:flex-end;padding-block:0 18px}
+  .panel{margin-left:0;width:100%;padding:16px 16px 14px;max-height:62svh;overflow:auto}
+  .intro{padding-block:0 18px}
+  nav button span{display:none}
+  .hint{display:none}
+  .brand{display:none}
+}
+@media (prefers-reduced-motion:reduce){.pin,nav button span{transition:none}}
+</style>
+
+<canvas id="gl" aria-label="3D model of a simplex roving frame"></canvas>
+<div class="nogl">3D view unavailable in this browser. The stage notes below still describe each part.</div>
+<div class="brand">Simplex roving frame / teardown</div>
+<div class="bar" id="bar"></div>
+<nav id="nav" aria-label="Stages"></nav>
+<div class="pins" id="pins" aria-hidden="true"></div>
+<div class="hint">Scroll to move through the machine. Drag to orbit.</div>
+<main id="main"></main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- content ---------- */
+var S=[
+{id:'overview',nav:'Overview',eyebrow:'Machine',title:'Simplex roving frame',focus:'all',intro:true,
+ lede:'The roving frame sits between the drawing frame and the ring frame. It thins a heavy sliver, adds just enough twist to hold it together, and winds the result onto bobbins. Also called a fly frame or speed frame.',
+ specs:[['Sliver in','about 4–5 ktex'],['Roving out','about 0.3–1.2 ktex'],['Draft','5–15×'],['Twist','0.5–1.5 turns/in'],['Spindles','60–180, often 120'],['Spindle speed','up to about 1,500 rpm']],
+ parts:[],note:'Typical cotton-system figures. Real values depend on fibre, machine age and the product being made. The model shows six spindles in one row.',
+ cam:{p:[7,9.5,26],t:[-3,2.3,-0.5]},pins:[]},
+{id:'creel',nav:'Creel',eyebrow:'Feed',title:'Creel and sliver cans',focus:['creel'],
+ lede:'Sliver arrives from the drawing frame in cans. One sliver per spindle climbs over a guide roller and through a condenser into the drafting zone, still untwisted and weak.',
+ specs:[['Sliver','about 4–5 ktex'],['Can diameter','400–600 mm'],['Slivers','1 per spindle']],
+ parts:[['Sliver can','Holds coiled sliver from the drawing frame. Sits behind the machine, one per spindle.'],['Guide roller','Carries every sliver overhead at an even spacing so none cross or rub.'],['Condenser','A small trumpet that narrows the sliver and centres it on the back roller.'],['Stop motion','Stops the frame if a sliver breaks or a can runs empty.']],
+ cam:{p:[8,7.5,5],t:[0,3,-4.4]},
+ pins:[['Sliver can',0,1.1,-6],['Guide roller',3.75,6.7,-4],['Condenser',0,6,-2.8]]},
+{id:'draft',nav:'Drafting',eyebrow:'Draft',title:'Drafting system',focus:['draft'],
+ lede:'Three pairs of rollers, each turning faster than the one behind it, pull the fibres apart and slide them over each other. Draft is the front roller surface speed divided by the back roller surface speed.',
+ specs:[['Total draft','5–15×'],['Break draft','about 1.1–1.3×'],['Roller setting','staple length + 3–6 mm'],['Front delivery','about 20–40 m/min']],
+ parts:[['Back roller','Fluted steel. Feeds the sliver in at the slowest speed.'],['Middle roller','Carries the aprons. The gap to the back roller is the small break-draft zone.'],['Front roller','Fastest roller. Delivers the thinned strand and sets how much roving the machine makes.'],['Top rollers','Rubber-covered, pressed on the steel rollers to pinch the strand.'],['Aprons','Looped bands that guide floating fibres between the middle and front rollers.'],['Weighting saddle','Spring-loaded arm that sets the top roller pressure.']],
+ cam:{p:[5,8.6,5.5],t:[0.5,5.3,-1]},
+ pins:[['Back roller',5,5,-2],['Middle roller',5,5,-1],['Front roller',5,5,0],['Top roller',2.25,5.9,0],['Weighting saddle',0.75,6.4,-1],['Apron',-0.75,5.35,-0.5]]},
+{id:'flyer',nav:'Flyer',eyebrow:'Twist',title:'Spindle and flyer',focus:['flyer'],
+ lede:'The strand leaves the front roller as a loose ribbon. The flyer turns with the spindle and gives it one turn of twist per revolution. Twist per inch equals spindle rpm divided by front roller delivery in inches per minute.',
+ specs:[['Example','1,000 rpm ÷ 1,200 in/min'],['Twist','≈ 0.83 turns/in'],['Spindle speed','up to about 1,500 rpm']],
+ parts:[['Spindle','Steel shaft driven through gearing. Carries the flyer; the bobbin rides loose around it.'],['Flyer top','Cap that turns with the spindle. The roving enters its centre hole.'],['Hollow leg','The roving runs down inside this leg and leaves at the bottom.'],['Presser finger','Arm at the foot of the leg that lays the roving onto the bobbin under light pressure.'],['Second leg','Balances the flyer so it runs true at speed.']],
+ cam:{p:[4,4.4,6.8],t:[0,2.7,0]},
+ pins:[['Flyer top',0,4.45,0],['Hollow leg',0.62,2.9,0],['Presser finger',0.55,1.2,0],['Spindle',0,-0.2,0]]},
+{id:'bobbin',nav:'Bobbin',eyebrow:'Wind',title:'Bobbin and package',focus:['bobbin'],
+ lede:'The bobbin turns slightly faster than the flyer. That speed difference winds the roving, and it has to match the length the front roller delivers. As the package grows fatter the bobbin must slow down to keep up.',
+ specs:[['Bobbin rpm','flyer rpm + winding rpm'],['Bobbin size','5×10 to 6×12 in'],['Rail stroke','one layer per pass']],
+ parts:[['Bobbin','Wood or plastic tube with flanges. The roving package builds up on it.'],['Bobbin wheel','Gear under each bobbin that drives it separately from the spindle.'],['Lifting rail','Carries every bobbin up and down so coils lay side by side, layer after layer.'],['Roving package','Finished roving, ready for the ring frame.']],
+ cam:{p:[-1.5,2.6,6.2],t:[0,1.9,0]},
+ pins:[['Roving package',0,2.1,0.5],['Bobbin wheel',0,0.6,0.5],['Lifting rail',2.25,0.4,0.5]]},
+{id:'builder',nav:'Builder',eyebrow:'Control',title:'Builder motion',focus:['builder'],
+ lede:'The builder keeps the winding correct as the package grows. After every layer it nudges a belt along a pair of tapered drums, which slows the bobbin a little and shortens the rail stroke so the package ends taper.',
+ specs:[['Belt step','once per layer'],['Bobbin speed','falls as package grows'],['Rail stroke','shortens each layer']],
+ parts:[['Cone drums','Two opposed tapered drums joined by a belt. Belt position sets the speed ratio.'],['Belt shifter','Ratchet and fork that move the belt one small step at each rail reversal.'],['Differential gear','Sun-and-planet gearing that adds main shaft speed and cone speed to give the bobbin speed.'],['Reversing and shortening motion','Flips the lifting rail at each end and shortens every layer slightly.']],
+ cam:{p:[-5,4.6,9.5],t:[-8,2.3,0]},
+ pins:[['Upper cone drum',-7.4,3.6,0],['Lower cone drum',-7.4,1.0,0],['Belt',-7.4,2.3,0.6],['Differential gear',-9.9,3.9,0]]},
+{id:'drive',nav:'Drive',eyebrow:'Power',title:'Drive and frame',focus:['drive','frame'],
+ lede:'A single motor turns a main shaft that runs the whole length of the frame. Gearing hands power to the rollers, spindles and bobbins at their own speeds. Cast end frames and a long bed hold everything in line.',
+ specs:[['Length','about 10–12 m at 120 spindles'],['Layout','two staggered rows'],['Drive','one motor, one main shaft']],
+ parts:[['Motor and headstock','Supplies power and holds the gear train and builder.'],['Main shaft','Runs the full length at the front. Gearing from it drives the rollers and spindles.'],['Bed and end frames','Heavy cast frames. Roller stands and spindle rails bolt to them.'],['Spindle rail','Holds the spindle bearings in an accurate line.']],
+ cam:{p:[-12,6,13],t:[-4.5,1.2,0]},
+ pins:[['Motor',-11.8,1.5,0],['Main shaft',-1,0.2,1.1],['End frame',5.7,5.2,0],['Bed',2,-0.6,1.6]]}
+];
+
+/* ---------- DOM ---------- */
+var main=document.getElementById('main'),nav=document.getElementById('nav'),pinsEl=document.getElementById('pins');
+var wide=innerWidth>880;
+S.forEach(function(s,i){
+  var sec=document.createElement('section');sec.className='stage'+(s.intro?' intro':'');sec.id='s-'+s.id;sec.dataset.i=i;
+  var h='<div class="panel"><p class="eyebrow">'+s.eyebrow+'</p><h2>'+s.title+'</h2><p class="lede">'+s.lede+'</p>';
+  h+='<dl class="specs">'+s.specs.map(function(r){return '<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>'}).join('')+'</dl>';
+  if(s.parts.length){h+='<details'+(wide?' open':'')+'><summary>Parts</summary><ul class="parts">'+s.parts.map(function(p){return '<li><b>'+p[0]+'</b><span>'+p[1]+'</span></li>'}).join('')+'</ul></details>';}
+  if(s.note)h+='<p class="note">'+s.note+'</p>';
+  sec.innerHTML=h+'</div>';main.appendChild(sec);
+  var b=document.createElement('button');b.type='button';b.innerHTML='<span>'+s.nav+'</span><i></i>';b.setAttribute('aria-label',s.nav);
+  b.onclick=function(){sec.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});};nav.appendChild(b);
+  s.pinEls=s.pins.map(function(p){var d=document.createElement('div');d.className='pin';d.innerHTML='<i></i><em>'+p[0]+'</em>';pinsEl.appendChild(d);return {el:d,v:new THREE.Vector3(p[1],p[2],p[3])};});
+});
+var navBtns=[].slice.call(nav.children);
+
+/* ---------- three.js ---------- */
+var canvas=document.getElementById('gl'),renderer;
+try{renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true});}catch(e){document.body.classList.add('nogl-on');renderer=null;}
+var active=0;
+function setActive(i){active=i;navBtns.forEach(function(b,k){b.setAttribute('aria-current',k===i?'true':'false')});S.forEach(function(s,k){s.pinEls.forEach(function(p){p.el.classList.toggle('on',k===i)})});yawT=0;pitchT=0;}
+var yawT=0,pitchT=0,yaw=0,pitch=0;
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)setActive(+e.target.dataset.i)})},{rootMargin:'-45% 0px -45% 0px'});
+[].slice.call(main.children).forEach(function(s){io.observe(s)});
+setActive(0);
+addEventListener('scroll',function(){var m=document.documentElement.scrollHeight-innerHeight;document.getElementById('bar').style.width=(m>0?scrollY/m*100:0)+'%';},{passive:true});
+if(!renderer)return;
+
+var scene=new THREE.Scene();
+var camera=new THREE.PerspectiveCamera(36,1,0.1,200);
+scene.add(new THREE.HemisphereLight(0xffffff,0x4c5f70,0.95));
+var sun=new THREE.DirectionalLight(0xffffff,0.95);sun.position.set(8,16,12);scene.add(sun);
+var fill=new THREE.DirectionalLight(0x9db8ff,0.35);fill.position.set(-12,6,-9);scene.add(fill);
+
+var reg={},cache={};
+function M(tag,color,o){o=o||{};var k=tag+color+(o.f?1:0)+(o.d?1:0);if(cache[k])return cache[k];
+  var m=new THREE.MeshStandardMaterial({color:color,metalness:o.m!==undefined?o.m:0.25,roughness:o.r!==undefined?o.r:0.55,flatShading:!!o.f,side:o.d?THREE.DoubleSide:THREE.FrontSide});
+  (reg[tag]=reg[tag]||[]).push(m);return cache[k]=m;}
+function mesh(g,m,parent,x,y,z){var o=new THREE.Mesh(g,m);o.position.set(x||0,y||0,z||0);parent.add(o);return o;}
+function cyl(tag,p,rt,rb,h,seg,color,x,y,z,o){return mesh(new THREE.CylinderGeometry(rt,rb,h,seg),M(tag,color,o),p,x,y,z);}
+function box(tag,p,w,h,d,color,x,y,z,o){return mesh(new THREE.BoxGeometry(w,h,d),M(tag,color,o),p,x,y,z);}
+function tube(tag,p,pts,r,color,closed){var c=new THREE.CatmullRomCurve3(pts.map(function(q){return new THREE.Vector3(q[0],q[1],q[2])}),!!closed,'centripetal');
+  var m=new THREE.Mesh(new THREE.TubeGeometry(c,Math.max(12,pts.length*10),r,6,!!closed),M(tag,color,{r:.8}));p.add(m);return m;}
+function xrot(p,x,y,z){var w=new THREE.Group();w.position.set(x,y,z);w.rotation.z=Math.PI/2;p.add(w);var i=new THREE.Group();w.add(i);return i;}
+function gear(tag,p,r,n,w,color){var g=new THREE.Group();p.add(g);cyl(tag,g,r,r,w,n*2,color,0,0,0,{f:true});
+  for(var k=0;k<n;k++){var a=k/n*Math.PI*2;var t=box(tag,g,r*.3,w,r*.26,color,Math.cos(a)*r,0,Math.sin(a)*r);t.rotation.y=-a;}return g;}
+var spin=[];function sp(o,k){spin.push({o:o,k:k});return o;}
+
+var C={frame:0x6b7e8f,frameD:0x4e5f6e,steel:0xb4bfc9,brass:0xc79a3a,rubber:0x5a4036,sliver:0xf3efe6,roving:0xeadfc8,wood:0xb98b57,can:0x8a5a3c,iron:0x3f4d5a,belt:0x2b2f34};
+var N=6,GAP=1.5,xs=[];for(var i=0;i<N;i++)xs.push((i-(N-1)/2)*GAP);
+var root=new THREE.Group();scene.add(root);
+
+/* frame */
+box('frame',root,15,.4,3.4,C.frame,-1.7,-.55,0);
+box('frame',root,.3,7.1,3.4,C.frame,-5.7,2.95,0);
+box('frame',root,.3,7.1,3.4,C.frame,5.7,2.95,0);
+box('frame',root,.3,4.6,3.4,C.frame,-9.2,1.25,0);
+box('frame',root,11.4,.25,.4,C.frameD,0,4.55,-1.4);
+box('frame',root,11.4,.25,.9,C.frameD,0,-.25,0);
+
+/* drive */
+var mshaft=xrot(root,-3.2,0,1.1);cyl('drive',mshaft,.12,.12,17.2,12,C.steel);sp(mshaft,.8);
+[ -4.9,-1.8,2.2].forEach(function(x,k){var g=xrot(root,x,0,1.1);sp(gear('drive',g,.42+k*.06,14,.14,C.brass),.8);});
+var motor=xrot(root,-11.8,.9,0);cyl('drive',motor,.65,.65,1.8,24,C.iron);cyl('drive',motor,.2,.2,2.4,12,C.steel);sp(motor,3);
+box('drive',root,2,.3,1.6,C.iron,-11.8,-.15,0);
+var pul=xrot(root,-10.4,.9,0);cyl('drive',pul,.5,.5,.3,24,C.brass);sp(pul,1.5);
+tube('drive',root,[[-10.4,.9,.5],[-10.4,.5,1.1],[-10.4,.2,1.1]],.06,C.belt);
+
+/* creel */
+[-5.4,5.4].forEach(function(x){box('creel',root,.22,7.2,.22,C.frameD,x,3.05,-4);});
+box('creel',root,11.4,.2,.2,C.frameD,0,6.55,-4);
+var guide=xrot(root,0,6.7,-4);cyl('creel',guide,.12,.12,11,12,C.steel);sp(guide,.6);
+xs.forEach(function(x){
+  cyl('creel',root,.58,.58,1.4,28,C.can,x,.25,-6);cyl('creel',root,.5,.5,.06,28,C.sliver,x,.97,-6);
+  tube('creel',root,[[x,.95,-6],[x,3.5,-5.6],[x,6.6,-4.1],[x,6.05,-2.9],[x,5.4,-2.1]],.07,C.sliver);
+  var c=cyl('creel',root,.06,.24,.7,16,C.brass,x,6.0,-2.8);c.rotation.x=Math.PI/2;
+});
+
+/* drafting */
+var rz=[-2,-1,0],rw=[.8,1.3,4.2];
+rz.forEach(function(z,k){var r=xrot(root,0,5,z);cyl('draft',r,.28,.28,11.4,16,C.steel,0,0,0,{f:true,m:.5});sp(r,rw[k]);
+  xs.forEach(function(x){var t=xrot(root,x,5.58,z);cyl('draft',t,.3,.3,1.0,20,C.rubber);sp(t,-rw[k]);});});
+xs.forEach(function(x){
+  box('draft',root,.55,.14,2.6,C.brass,x,6.2,-1);
+  rz.forEach(function(z){box('draft',root,.08,.55,.08,C.steel,x,5.92,z);});
+  box('draft',root,.62,.035,1.05,C.belt,x,5.23,-.5);box('draft',root,.62,.035,1.05,C.belt,x,5.34,-.5);
+  var g=new THREE.BufferGeometry(),h=.27,q=.05;
+  g.setAttribute('position',new THREE.Float32BufferAttribute([x-h,5.29,-2,x+h,5.29,-2,x+q,5.29,0,x-h,5.29,-2,x+q,5.29,0,x-q,5.29,0],3));g.computeVertexNormals();
+  mesh(g,M('draft',C.sliver,{d:true}),root);
+});
+box('draft',root,11.4,.18,.18,C.brass,0,6.45,-1.0);
+
+/* flyers, spindles, bobbins */
+var lift=new THREE.Group();root.add(lift);
+box('bobbin',lift,11.4,.2,.9,C.iron,0,.4,0);
+var flyers=[],bobbins=[],packs=[];
+xs.forEach(function(x){
+  var f=new THREE.Group();f.position.set(x,0,0);root.add(f);
+  cyl('flyer',root,.07,.07,4.4,12,C.steel,x,1.95,0);
+  var F=new THREE.Group();f.add(F);flyers.push(F);
+  cyl('flyer',F,.27,.27,.22,24,C.brass,0,4.2,0);
+  box('flyer',F,.62,.12,.14,C.brass,.31,4.1,0);box('flyer',F,.62,.12,.14,C.brass,-.31,4.1,0);
+  cyl('flyer',F,.1,.1,3.15,16,C.steel,.62,2.5,0);cyl('flyer',F,.075,.075,3.15,12,C.steel,-.62,2.5,0);
+  box('flyer',F,.52,.06,.12,C.brass,.36,.95,0);
+  var pf=cyl('flyer',F,.04,.04,.85,8,C.steel,.14,1.35,0);pf.rotation.z=-.12;
+  tube('flyer',F,[[0,4.4,0],[.3,4.2,0],[.62,4.0,0],[.62,1.1,0],[.5,.95,0],[.2,1.25,0]],.035,C.roving);
+  tube('flyer',root,[[x,5.28,0],[x,4.8,0],[x,4.4,0]],.035,C.roving);
+  var B=new THREE.Group();B.position.set(x,0,0);lift.add(B);bobbins.push(B);
+  cyl('bobbin',B,.3,.3,2.6,24,C.wood,0,1.95,0);cyl('bobbin',B,.5,.5,.08,28,C.wood,0,.69,0);cyl('bobbin',B,.5,.5,.08,28,C.wood,0,3.21,0);
+  var pk=cyl('bobbin',B,.46,.46,2.4,32,C.roving,0,1.95,0);packs.push(pk);
+  var gw=gear('bobbin',B,.42,16,.12,C.brass);gw.position.y=.58;
+});
+
+/* builder motion (headstock) */
+var cu=xrot(root,-7.45,3.0,0);cyl('builder',cu,.25,.72,3.0,28,C.steel,0,0,0,{m:.5});sp(cu,1.2);
+var cl=xrot(root,-7.45,1.6,0);cyl('builder',cl,.72,.25,3.0,28,C.steel,0,0,0,{m:.5});sp(cl,1.2);
+var beltG=new THREE.Group();root.add(beltG);
+var pts=[],a,b;for(a=0;a<=Math.PI+.01;a+=Math.PI/6)pts.push([0,3.0+.58*Math.sin(a),.58*Math.cos(a)]);
+for(b=Math.PI;b<=2*Math.PI+.01;b+=Math.PI/6)pts.push([0,1.6+.58*Math.sin(b),.58*Math.cos(b)]);
+var bm=tube('builder',beltG,pts.slice(0,-1),.06,C.belt,true);bm.scale.x=3;
+box('builder',beltG,.35,2.0,.12,C.brass,0,2.3,.85);
+var diff=xrot(root,-9.9,3.0,0);
+var dA=gear('builder',diff,.95,20,.2,C.brass);sp(dA,.9);
+var dB=gear('builder',diff,.55,12,.2,C.steel);dB.position.set(0,0,0);sp(dB,-1.6);
+var carrier=new THREE.Group();diff.add(carrier);
+[0,2.09,4.19].forEach(function(an){var pl=gear('builder',carrier,.3,10,.22,C.steel);pl.position.set(Math.cos(an)*.75,.02,Math.sin(an)*.75);});sp(carrier,.5);
+var dshaft=xrot(root,-9.9,3.0,0);cyl('builder',dshaft,.1,.1,.9,12,C.steel,0,.55,0);
+tube('builder',root,[[-9.2,3.0,0],[-9.5,3.0,0],[-9.9,3.0,0]],.05,C.steel);
+
+/* floor grid */
+var grid=new THREE.GridHelper(44,44,0x7f93a6,0x7f93a6);grid.position.set(-3,-.76,0);grid.material.transparent=true;grid.material.opacity=.22;scene.add(grid);
+
+/* ---------- loop ---------- */
+var W=1,H=1;
+function resize(){W=innerWidth;H=innerHeight;renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(W,H);camera.aspect=W/H;
+  if(W>880)camera.setViewOffset(W,H,-W*.15,0,W,H);else camera.setViewOffset(W,H,0,H*.2,W,H);camera.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();
+
+var pos=new THREE.Vector3().fromArray(S[0].cam.p),tgt=new THREE.Vector3().fromArray(S[0].cam.t);
+var dragging=false,lx=0,ly=0;
+addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse'||e.button!==0||e.target.closest('.panel,nav'))return;dragging=true;lx=e.clientX;ly=e.clientY;document.body.style.cursor='grabbing';});
+addEventListener('pointermove',function(e){if(!dragging)return;yawT-=(e.clientX-lx)*.005;pitchT-=(e.clientY-ly)*.004;pitchT=Math.max(-.7,Math.min(.7,pitchT));lx=e.clientX;ly=e.clientY;});
+addEventListener('pointerup',function(){dragging=false;document.body.style.cursor='';});
+
+var clock=new THREE.Clock(),T=0,sph=new THREE.Spherical(),off=new THREE.Vector3(),tmp=new THREE.Vector3(),goalP=new THREE.Vector3(),goalT=new THREE.Vector3();
+var speed=reduce?.12:1;
+function frame(){
+  var dt=Math.min(clock.getDelta(),.05);T+=dt*speed;
+  var cs=S[active].cam;goalP.fromArray(cs.p);goalT.fromArray(cs.t);
+  var k=1-Math.exp(-dt*(reduce?6:2.4));pos.lerp(goalP,k);tgt.lerp(goalT,k);
+  yaw+=(yawT-yaw)*(1-Math.exp(-dt*8));pitch+=(pitchT-pitch)*(1-Math.exp(-dt*8));
+  off.copy(pos).sub(tgt);sph.setFromVector3(off);
+  sph.theta+=yaw+(reduce?0:Math.sin(T*.35)*.04);sph.phi=Math.max(.2,Math.min(2.6,sph.phi+pitch));
+  off.setFromSpherical(sph);camera.position.copy(tgt).add(off);camera.lookAt(tgt);
+
+  var w=9*speed;
+  spin.forEach(function(s){s.o.rotation.y+=dt*w*s.k*.35;});
+  var ph=(T/14)%1;
+  flyers.forEach(function(F){F.rotation.y+=dt*w;});
+  bobbins.forEach(function(B){B.children.forEach(function(c){});});
+  var bs=1-.55*ph*0;
+  var tri=Math.abs(((T/3)%2)-1);lift.position.y=(tri-.5)*.6;
+  var grow=.62+.38*ph;
+  packs.forEach(function(p){p.scale.x=grow;p.scale.z=grow;});
+  bobbins.forEach(function(B){B.rotation.y+=dt*w*(1.15-.1*ph);});
+  var step=Math.floor(ph*8)/8;beltG.position.x=-8.55+step*2.1;
+
+  var foc=S[active].focus;
+  for(var tag in reg){var on=foc==='all'||foc.indexOf(tag)>-1;var tg=on?1:.1;
+    reg[tag].forEach(function(m){m.opacity+=(tg-m.opacity)*(1-Math.exp(-dt*6));m.transparent=m.opacity<.995;m.depthWrite=m.opacity>.5;});}
+
+  S[active].pinEls.forEach(function(p){tmp.copy(p.v).project(camera);
+    var sx=(tmp.x*.5+.5)*W,sy=(-tmp.y*.5+.5)*H,vis=tmp.z<1&&sx>0&&sx<W&&sy>0&&sy<H;
+    p.el.style.transform='translate('+sx.toFixed(1)+'px,'+(sy-10).toFixed(1)+'px)';p.el.style.visibility=vis?'visible':'hidden';});
+  renderer.render(scene,camera);requestAnimationFrame(frame);
+}
+frame();
+})();
+</script>
+
+</body></html>

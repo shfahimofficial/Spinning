@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anatomy of a comber</title>
+<meta name="claude:search" content="An interactive 3D cutaway of a cotton comber with several heads, web table, draw box, coiler and cam drive. Scroll through each part, drag to rotate, pull the parts apart, and calculate production from nips per minute, feed per nip, lap weight, noil and number of heads.">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#e6ebee;--ink:#1c2b33;--soft:#506570;--accent:#a8431f;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111d25;--ink:#eaf1f4;--soft:#a6bac4;--accent:#ff9d6e;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#111d25;--ink:#eaf1f4;--soft:#a6bac4;--accent:#ff9d6e;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 18px/1.55 Newsreader,Georgia,serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+main{position:relative;pointer-events:none}
+section{min-height:100vh;display:flex;align-items:flex-end;padding:0 5vw 9vh}
+section div{max-width:30rem;pointer-events:auto;background:color-mix(in srgb,var(--bg) 85%,transparent);padding:14px 18px}
+.hero{align-items:flex-start;padding-top:8vh}.hero div{background:none;max-width:40rem}
+h1,h2{font-weight:500;line-height:1.08;margin:0 0 .5rem}h1{font-size:clamp(2.2rem,5vw,3.6rem)}h2{font-size:1.8rem}
+p{margin:.4rem 0}ul{padding-left:1.1rem;margin:.4rem 0;color:var(--soft);font-size:.95em}
+input{width:100%;accent-color:var(--accent)}b{font-weight:500;color:var(--accent)}label{display:block;margin-top:.5rem}
+#ex{position:fixed;right:4vw;top:calc(12px + env(safe-area-inset-top,0px));width:min(200px,45vw);z-index:2;font-size:.95rem}
+@media(max-width:700px){section{padding:0 12px 20px}section div{font-size:15px}h2{font-size:1.35rem}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="3D model of a comber. Drag to rotate."></canvas>
+<main>
+<section class="hero" data-v="2.5,0,0,40,0,1,.75"><div><h1>Anatomy of a comber</h1><p>The comber removes short fibres, neps and trash from cotton, leaving long, straight, parallel fibres for the finest yarns. It does this one small nip at a time, on several heads at once.</p></div></section>
+<section data-v="2.5,0,0,38,0,0,.9"><div><h2>Inside the machine</h2><p>Laps stand at the back of each head. Fibre moves forward through the head, then the webs from every head drop onto a table, merge, and pass through a draw box into a coiler. The drive and cam unit at the left end times everything.</p></div></section>
+<section data-v="-8.5,1.5,-5.5,10,1,0,-1.25"><div><h2>Lap and lap roller</h2><p>Each head has its own lap, made on the lap former. A driven roller under the lap unrolls it into a sheet.</p><ul><li>Lap weight is often around 60 to 80 g/m</li><li>Real combers have six or eight heads</li></ul></div></section>
+<section data-v="-8.5,.7,-4.3,7,2,0,-1.25"><div><h2>Feed roller and feed plate</h2><p>The sheet is pinched between the feed roller and plate. The roller turns a few millimetres at a time, pushing a small fringe of fibre forward on each nip.</p></div></section>
+<section data-v="-8.5,.7,-3,6.5,3,0,-1.25"><div><h2>Nipper</h2><p>A cushion plate and a knife jaw grip the fibre just behind the fringe. They hold it still while the cylinder combs it, then open to let the detaching rollers draw the combed fibres away.</p></div></section>
+<section data-v="-8.5,-.5,-1.4,9,4,0,-1.25"><div><h2>Half-lap cylinder</h2><p>About a third of the cylinder carries rows of needles, starting coarse and getting finer. As it turns, the needles comb through the fringe and hold back short fibres and neps. The rest of the cylinder is smooth.</p><ul><li>One turn is one nip</li><li>Usually 300 to 500 nips per minute</li></ul></div></section>
+<section data-v="-8.5,1,-2,6.5,5,0,-1.25"><div><h2>Top comb</h2><p>A bar of fine needles dips into the fringe just after the cylinder needles have passed. It holds back what the cylinder left behind while the long, combed fibres are drawn through it.</p></div></section>
+<section data-v="-8.5,.9,.8,7,6,0,-1.25"><div><h2>Detaching rollers</h2><p>These rollers move back and forth. They first return the end of the existing web, then draw the newly combed fibres out of the nipper and lay them over it, piecing the web together without breaks.</p></div></section>
+<section data-v="-8.5,-2.5,-1.4,8,7,0,-1.25"><div><h2>Brush and noil</h2><p>A rotating brush cleans the cylinder needles on every turn. The fibres it removes are noil, which is carried away by suction.</p><ul><li>Noil is commonly 10 to 20 percent</li><li>Longer noil means cleaner combed sliver</li></ul></div></section>
+<section data-v="0,.4,3.6,18,8,0,.3"><div><h2>Web table</h2><p>The thin webs from every head fall onto a table and move toward the delivery end. They overlap, so the thin places are averaged out.</p></div></section>
+<section data-v="12.4,.6,3.9,7,9,0,.5"><div><h2>Trumpet and draw box</h2><p>A trumpet gathers the webs into one sliver. Roller pairs in the draw box then stretch it to the target weight. The draft is roughly in line with the number of heads, and some machines add an autoleveller here.</p></div></section>
+<section data-v="15.8,-.6,3.9,10,10,0,.5"><div><h2>Calender rollers, coiler and can</h2><p>Calender rollers press the sliver so more fits in the can. The coiler plate lays it in neat loops while the can turns slowly under it.</p></div></section>
+<section data-v="-12,-.6,-1.5,10,11,0,-.9"><div><h2>Drive, cam and gears</h2><p>A motor and belt turn the main shaft, which carries the cylinders. Meshed gears and a cam on a second shaft time the nipper, top comb and detaching rollers to the cylinder, so that all heads work in step.</p></div></section>
+<section data-v="2.5,0,0,38,0,0,.9"><div><h2>Run it</h2>
+<label>Heads <b id="a0"></b><input id="hd" type="range" min="6" max="8" value="8"></label>
+<label>Nips per minute <b id="a1"></b><input id="nm" type="range" min="250" max="500" step="10" value="400"></label>
+<label>Feed per nip <b id="a2"></b><input id="fd" type="range" min="4.3" max="6.7" step="0.1" value="5.2"></label>
+<label>Lap weight <b id="a3"></b><input id="lw" type="range" min="60" max="80" step="1" value="70"></label>
+<label>Noil <b id="a4"></b><input id="nl" type="range" min="8" max="22" value="15"></label>
+<p>The machine delivers about <b id="o"></b> of combed sliver and <b id="w"></b> of noil.</p></div></section>
+</main>
+<label id="ex">Pull apart<input id="e" type="range" min="0" max="100" value="0"></label>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),T=THREE,PI=Math.PI;
+function calc(){const h=+$('hd').value,n=+$('nm').value,f=+$('fd').value,w=+$('lw').value,q=+$('nl').value,all=h*n*f/1000*w*60/1000;
+$('a0').textContent=h;$('a1').textContent=n;$('a2').textContent=f.toFixed(1)+' mm';$('a3').textContent=w+' g/m';$('a4').textContent=q+'%';$('o').textContent=(all*(1-q/100)).toFixed(0)+' kg/h';$('w').textContent=(all*q/100).toFixed(1)+' kg/h'}
+['hd','nm','fd','lw','nl'].forEach(i=>$(i).oninput=calc);calc();
+const cv=$('c'),R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+const S=new T.Scene(),C=new T.PerspectiveCamera(34,1,.1,300),covW=new T.Group(),sp=new T.Group();S.add(covW,sp);
+S.add(new T.HemisphereLight(0xffffff,0x4a5a66,.9));const L=new T.DirectionalLight(0xffffff,.75);L.position.set(5,10,9);S.add(L);
+const parts=[],spins=[],flows=[],cycs=[],pers=[],covs=[];
+function part(i,off,P=S){const g=new T.Group();g.userData={i,off:new T.Vector3(...off),m:[],l:[]};P.add(g);parts.push(g);return g}
+function add(g,geo,c,x=0,y=0,z=0,p=g){const m=new T.MeshStandardMaterial({color:c,metalness:.35,roughness:.5,transparent:true});if(g.userData.m)g.userData.m.push(m);const o=new T.Mesh(geo,m);o.position.set(x,y,z);p.add(o);return o}
+const cyl=(a,b,h,o)=>new T.CylinderGeometry(a,b,h,36,1,o),box=(a,b,c)=>new T.BoxGeometry(a,b,c),tor=(a,b)=>new T.TorusGeometry(a,b,10,36);
+const gry=0xaab3ba,cotton=0xeef0c8,blue=0xa9c1ce,dk=0x3c444b,st=0xb7bec6,wh=0xe9edf0,mot=0x3a74b8,brs=0xc9a24b,red=0xd24d43,ink=0x1f272d,plum=0x7e4a5f,org=0xd9783c,grn=0x3c8070;
+function roller(g,x,y,r,c,q,w=3){const o=new T.Group();o.position.set(x,y,0);g.add(o);add(g,cyl(r,r,w),c,0,0,0,o).rotation.x=PI/2;add(g,box(r*2.04,r*.18,w+.02),dk,0,0,0,o);add(g,cyl(.07,.07,w+.8),dk,0,0,0,o).rotation.x=PI/2;spins.push([o,q]);return o}
+function gear(g,x,y,z,r,c,q,w=.28){const o=new T.Group();o.position.set(x,y,z);g.add(o);add(g,cyl(r,r,w),c,0,0,0,o).rotation.x=PI/2;const n=Math.round(r*16);for(let i=0;i<n;i++){const a=i/n*6.283;add(g,box(.13,.17,w),c,Math.cos(a)*r,Math.sin(a)*r,0,o).rotation.z=a}add(g,cyl(.1,.1,w+.3),dk,0,0,0,o).rotation.x=PI/2;spins.push([o,q]);return o}
+const curveOf=(p,cl)=>new T.CatmullRomCurve3(p.map(v=>new T.Vector3(...v)),!!cl,'centripetal');
+function tube(par,pts,r,sz=1,col=cotton){const c=curveOf(pts);add(par,new T.TubeGeometry(c,60,r,8),col).scale.z=sz;return c}
+function flow(par,c,col,n,r){const d=[...Array(n)].map(()=>add(par,new T.SphereGeometry(r,8,8),col));flows.push([c,d,n])}
+// ---------- one comber head (local x = flow direction, local z = width)
+const NH=6,XS=3.4,X0=-8.5;let M={};
+function buildHead(i){
+const P=new T.Group();P.position.set(X0+i*XS,0,0);P.rotation.y=-PI/2;S.add(P);
+const isM=i==0,sh=isM?null:part(99,[0,0,0],P),mk=(id,off)=>isM?part(id,off,P):sh;
+const Pp=new T.Group(),Pc=new T.Group();P.add(Pp,Pc);pers.push(Pp);covs.push(Pc);
+// 1 lap
+const a=mk(1,[-2,2,0]),lg=new T.Group();lg.position.set(-6,1.9,0);a.add(lg);spins.push([lg,.4]);
+add(a,cyl(1.2,1.2,2.8),cotton,0,0,0,lg).rotation.x=PI/2;add(a,box(.06,.05,2.82),0xc9cc9a,1.2,0,0,lg);add(a,cyl(.2,.2,3.6),dk,0,0,0,lg).rotation.x=PI/2;
+[-1.8,1.8].forEach(z=>add(a,box(.22,2.6,.2),dk,-6,.8,z));roller(a,-6,.45,.3,st,-1,2.9);
+// 2 feed
+const f=mk(2,[-1.5,1.8,0]);roller(f,-4.5,.84,.24,st,.8,3);add(f,box(1,.14,3),st,-4.5,.5);[-1.6,1.6].forEach(z=>add(f,box(.14,.7,.14),dk,-4.5,.3,z));
+tube(Pp,[[-5.4,.72,0],[-4.5,.66,0],[-3.4,.62,0],[-2.7,.66,0]],.03,46);
+// 3 nipper
+const n=mk(3,[-1,1.8,0]),jw=new T.Group();jw.position.set(-3.4,.72,0);n.add(jw);
+add(n,box(.9,.16,3),st,-3.4,.5);add(n,box(.9,.14,3),dk,0,0,0,jw);[-1.6,1.6].forEach(z=>add(n,box(.12,.6,.1),dk,-.45,.3,z,jw));add(n,box(.8,.03,2.8),cotton,-2.85,.6);
+// 4 cylinder
+const c=mk(4,[0,-2,0]),cyc=new T.Group();cyc.position.set(-1.4,-.9,0);c.add(cyc);cycs.push([cyc,i]);
+add(c,cyl(1.6,1.6,2.8),st,0,0,0,cyc).rotation.x=PI/2;
+const shp=new T.Shape();shp.moveTo(0,0);shp.absarc(0,0,1.95,.35,1.95,false);shp.lineTo(0,0);add(c,new T.ExtrudeGeometry(shp,{depth:2.8,bevelEnabled:false}),org,0,0,-1.4,cyc);
+for(let k=0;k<11;k++){const q=.4+k*.15;add(c,box(.28,.05,2.7),brs,Math.cos(q)*2,Math.sin(q)*2,0,cyc).rotation.z=q}
+[-1.45,1.45].forEach(z=>add(c,cyl(1.7,1.7,.1),dk,0,0,z,cyc).rotation.x=PI/2);add(c,cyl(.15,.15,3.4),dk,0,0,0,cyc).rotation.x=PI/2;
+// 5 top comb
+const t=mk(5,[0,2.4,0]),tc=new T.Group();tc.position.set(-2.4,1.25,0);t.add(tc);
+add(t,box(.5,.25,3),brs,0,.2,0,tc);for(let k=0;k<12;k++)add(t,box(.4,.3,.03),st,0,-.1,-1.3+k*.24,tc);[-1.5,1.5].forEach(z=>add(t,box(.1,1,.1),dk,0,.8,z,tc));
+// 6 detaching
+const d=mk(6,[1.6,1.6,0]),dl=roller(d,.6,.75,.3,st,-3,3),du=roller(d,.6,1.35,.3,red,3,3);add(d,box(1.4,.05,3),st,1.9,.88);
+tube(Pp,[[.6,1.05,0],[1.6,1.0,0],[2.6,.82,0],[3.4,.58,0]],.03,46);
+// 7 brush
+const b=mk(7,[0,-1.6,0]);roller(b,-1.4,-3.15,.5,plum,6,3);add(b,box(1.6,.2,3),dk,-1.4,-3.7);
+flow(Pp,curveOf([[-5.4,.72,0],[-3.4,.62,0],[-1.5,.85,0],[.6,1.05,0],[1.6,1,0],[2.6,.82,0],[3.4,.58,0]]),brs,4,.09);
+flow(Pp,curveOf([[-2.4,.8,0],[-2.9,-.3,0],[-2.9,-2,0],[-1.9,-3.1,0]]),red,5,.08);
+// hero covers
+add(Pc,new T.ExtrudeGeometry((()=>{const q=new T.Shape(),x=-4.6,y=-1,w=7.4,h=3.4,r=.8;q.moveTo(x+r,y);q.lineTo(x+w-r,y);q.quadraticCurveTo(x+w,y,x+w,y+r);q.lineTo(x+w,y+h-r);q.quadraticCurveTo(x+w,y+h,x+w-r,y+h);q.lineTo(x+r,y+h);q.quadraticCurveTo(x,y+h,x,y+h-r);q.lineTo(x,y+r);q.quadraticCurveTo(x,y,x+r,y);return q})(),{depth:3.1,bevelThickness:.1,bevelSize:.1,bevelSegments:2}),blue,0,0,-1.55);
+add(Pc,box(7.4,2.5,3.2),wh,-.9,-2.25,0);add(Pc,box(.06,1.3,2.3),ink,2.95,.7,0);add(Pc,box(.06,.25,2.9),dk,2.95,-.2,0);add(Pc,box(.3,.14,3.2),plum,2.75,1.8,0);
+if(isM)M={jw,tc,dl,du};
+}
+for(let i=0;i<NH;i++)buildHead(i);
+// ---------- table and delivery (world)
+const TZ=3.9,tb=part(8,[0,0,2.5]);
+add(tb,box(20.6,.1,1.8),wh,.9,.4,TZ);[3.0,4.8].forEach(z=>add(tb,box(20.6,.2,.08),st,.9,.5,z));add(tb,box(20.4,.03,1.2),cotton,.9,.47,TZ);
+for(let i=0;i<8;i++)[-1,1].forEach(s=>add(tb,box(.12,3.9,.12),dk,-9+i*2.8,-1.5,TZ+s*.8));
+add(tb,new T.CylinderGeometry(.08,.7,1.2,24,1,true),brs,10.7,.55,TZ).rotation.z=-PI/2;
+[3.6,3.9,4.2].forEach(z=>flow(sp,curveOf([[-9.9,.55,z],[.2,.55,z],[10.2,.55,z]]),brs,9,.07));
+function zsub(g){if(!g.userData.sub){const s=new T.Group();s.position.z=TZ;s.userData=g.userData;g.add(s);g.userData.sub=s}return g.userData.sub}
+[[11.4,.26,2],[12.5,.3,2.6],[13.6,.34,3.4]].forEach(([x,r,q])=>{roller(zsub(part(9,[0,-1,0])),x,.55-r,r,st,-q,1.5);const hi=part(9,[0,1.4,0]);roller(zsub(hi),x,.55+r,r,red,q,1.5);
+[-.9,.9].forEach(z=>{add(hi,cyl(.05,.05,1.2),st,x,1.7,TZ+z);add(hi,box(.4,.35,.25),dk,x,2.3,TZ+z)})});
+roller(zsub(part(10,[0,-1,0])),14.8,.15,.4,st,-2.5,1.4);roller(zsub(part(10,[0,1.3,0])),14.8,.95,.4,dk,2.5,1.4);
+const co=part(10,[3,0,0]),head=new T.Group(),loops=new T.Group();head.position.set(16.8,-.1,TZ);loops.position.set(16.8,-3.3,TZ);co.add(head,loops);
+add(co,cyl(.8,.8,.25),dk,0,0,0,head);add(co,cyl(.12,.12,.8),brs,.3,-.3,0,head).rotation.z=.35;add(co,box(.2,1,.2),dk,16.8,.7,TZ);
+add(co,cyl(1.15,1.15,3.2,true),grn,16.8,-1.95,TZ).material.side=2;add(co,tor(1.15,.08),st,16.8,-.35,TZ).rotation.x=PI/2;
+for(let k=0;k<12;k++){const q=k*.9;add(co,tor(.62,.08),cotton,16.8+Math.cos(q)*.35,k*.17,TZ+Math.sin(q)*.35,loops).rotation.x=PI/2}
+flow(sp,tube(sp,[[10.4,.52,TZ],[11.3,.55,TZ],[14.8,.55,TZ],[15.8,.5,TZ],[16.5,.2,TZ],[16.8,-.1,TZ],[16.8,-.8,TZ]],.08),brs,6,.12);
+// ---------- drive (translucent guard, gears end-on, cam, belt, motor)
+const dr=part(11,[-3,0,0]);
+const gd=add(dr,box(3.4,5,6.8),blue,-12,-.6,-1.7);gd.material.userData.b=.2;
+const ge=new T.LineSegments(new T.EdgesGeometry(gd.geometry),new T.LineBasicMaterial({color:0x4f7a8e,transparent:true}));ge.position.copy(gd.position);dr.add(ge);dr.userData.l.push(ge.material);
+function wrap(x,y,z){const w=new T.Group();w.position.set(x,y,z);w.rotation.y=PI/2;w.userData=dr.userData;dr.add(w);return w}
+gear(wrap(-11,-.9,-1.4),0,0,0,1.4,brs,1.1,.3);gear(wrap(-11,-.9,-3.8),0,0,0,1,red,-1.54,.3);
+const cm=wrap(-12.3,1,-1.4);const cg=new T.Group();cm.add(cg);spins.push([cg,-2.2]);add(dr,cyl(.75,.75,.3),org,.22,0,0,cg).rotation.x=PI/2;add(dr,cyl(.2,.2,.5),dk,0,0,0,cg).rotation.x=PI/2;add(dr,box(.9,.12,.2),st,.8,1,0,cm);
+add(dr,cyl(.15,.15,3),st,-12,-.9,-1.4).rotation.z=PI/2;
+add(dr,cyl(.6,.6,2.4),mot,-12.2,-2.8,.6).rotation.z=PI/2;add(dr,box(.8,.5,.6),dk,-12.2,-2.1,.6);
+gear(wrap(-13,-2.8,.6),0,0,0,.35,dk,3.2,.3);gear(wrap(-13,-.9,-1.4),0,0,0,.8,dk,1.4,.3);
+const bp=[],c1=[.6,-2.8],c2=[-1.4,-.9],dd0=Math.atan2(c2[1]-c1[1],c2[0]-c1[0]);
+for(let k=0;k<=4;k++){const q=dd0+PI/2+k*PI/4;bp.push([-13,c1[1]+Math.sin(q)*.4,c1[0]+Math.cos(q)*.4])}
+for(let k=0;k<=4;k++){const q=dd0-PI/2+k*PI/4;bp.push([-13,c2[1]+Math.sin(q)*.88,c2[0]+Math.cos(q)*.88])}
+add(dr,new T.TubeGeometry(new T.CatmullRomCurve3(bp.map(v=>new T.Vector3(...v)),true),80,.05,6,true),ink);
+// ---------- static frame and hero covers
+[-5,-2.2,.6,3.9].forEach(z=>add(sp,box(26,.25,.25),dk,2,-3.4,z));add(S,box(46,.06,16),0x9aa5ad,2,-3.58);
+const rr=(x,y,w,h,q=.3)=>{const p=new T.Shape();p.moveTo(x+q,y);p.lineTo(x+w-q,y);p.quadraticCurveTo(x+w,y,x+w,y+q);p.lineTo(x+w,y+h-q);p.quadraticCurveTo(x+w,y+h,x+w-q,y+h);p.lineTo(x+q,y+h);p.quadraticCurveTo(x,y+h,x,y+h-q);p.lineTo(x,y+q);p.quadraticCurveTo(x,y,x+q,y);return p};
+const pn=(sh,d,c,z)=>add(covW,new T.ExtrudeGeometry(sh,{depth:d,bevelThickness:.1,bevelSize:.1,bevelSegments:3}),c,0,0,z);
+pn(rr(10.2,-1,5.2,2.6,.5),2.4,blue,2.7);pn(rr(16,-.9,1.6,1.5,.4),2.4,plum,2.7);
+add(covW,cyl(.06,.06,1.4),st,8.6,2.2,5.2);[0x58c27d,0xe8b84a,red].forEach((c,i)=>add(covW,cyl(.17,.17,.28),c,8.6,3,5.2).position.y=3+i*.3);
+add(covW,box(1.4,.9,.05),ink,13,.3,4.98);add(covW,box(1,.55,.05),0x7fe0d0,13,.3,5.02);
+// ---------- scene control
+const secs=[...document.querySelectorAll('section')];
+let ya=.75,ud=0,pitch=.3,drag,t=0,last=0,e=0,cur=[2.5,0,0,40];
+cv.onpointerdown=v=>{drag=[v.clientX,v.clientY];cv.setPointerCapture(v.pointerId)};
+cv.onpointermove=v=>{if(!drag)return;ud-=(v.clientX-drag[0])*.008;pitch=Math.max(-.2,Math.min(1,pitch+(v.clientY-drag[1])*.005));drag=[v.clientX,v.clientY]};
+cv.onpointerup=cv.onpointercancel=()=>drag=null;
+function size(){R.setSize(cv.clientWidth,cv.clientHeight,false);C.aspect=cv.clientWidth/cv.clientHeight}addEventListener('resize',size);size();
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function frame(ms){const dt=Math.min((ms-last)/1000,.05);last=ms;if(!still)t+=dt*+$('nm').value/400;
+let n=0,best=1e9;secs.forEach((q,i)=>{const b=q.getBoundingClientRect(),d=Math.abs(b.top+b.height/2-innerHeight/2);if(d<best){best=d;n=i}});
+const v=secs[n].dataset.v.split(',').map(Number),hero=!!v[5],hi=v[4];cur=cur.map((c,i)=>c+(v[i]-c)*.07);ya+=(v[6]-ya)*.05;if(!drag)ud*=.985;
+const W=cv.clientWidth,H=cv.clientHeight;C.setViewOffset(W,H,0,hero?-H*.12:H*.17,W,H);
+covW.visible=hero;covs.forEach(g=>g.visible=hero);$('ex').style.display=hero?'none':'';e+=($('e').value/100-e)*.12;sp.visible=pers.every(g=>g.visible=e<.05);
+parts.forEach(g=>{const id=g.userData.i,on=id==hi;g.position.copy(g.userData.off).multiplyScalar(hero?0:e);
+const o=!hi||on?1:((id==99||id==11)&&hi<8?.07:.22);g.userData.m.forEach(m=>{m.emissive.setHex(on?0x4a2410:0);m.opacity=o*(m.side==2?.55:m.userData.b||1)});g.userData.l.forEach(m=>m.opacity=o)});
+spins.forEach(([o,q])=>o.rotation.z=t*q);
+const ang=t*2.2;cycs.forEach(([c,i])=>c.rotation.z=-(ang+i*.9));
+const dip=Math.pow(Math.max(0,Math.cos(1.15-ang-2.2)),4);M.tc.position.y=1.25-dip*.4;M.jw.position.y=.72+(dip>.2?0:.16);M.dl.position.x=M.du.position.x=.6+Math.sin(ang)*.25;
+head.rotation.y=t*3;loops.rotation.y=t*.4;
+flows.forEach(([c,d,k])=>d.forEach((m,i)=>m.position.copy(c.getPointAt((i/k+t*.07)%1))));
+const dd=cur[3]*Math.max(1,(cur[3]>25?1.5:1)/C.aspect),a=ya+ud;
+C.position.set(cur[0]+Math.sin(a)*Math.cos(pitch)*dd,cur[1]+Math.sin(pitch)*dd,cur[2]+Math.cos(a)*Math.cos(pitch)*dd);C.lookAt(cur[0],cur[1],cur[2]);
+R.render(S,C);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anatomy of a drawing machine (draw frame)</title>
+<meta name="claude:search" content="An interactive 3D explainer of a textile drawing machine, or draw frame. Scroll from creel cans through autoleveller, drafting zone and coiler, drag to rotate, pull the parts apart, and calculate output sliver count and production.">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#e6ecf2;--ink:#132236;--soft:#465a74;--accent:#1d6a5a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121c2b;--ink:#eef3f8;--soft:#aab9cc;--accent:#6fd6bd;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#121c2b;--ink:#eef3f8;--soft:#aab9cc;--accent:#6fd6bd;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 18px/1.55 Newsreader,Georgia,serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+main{position:relative;pointer-events:none}
+section{min-height:100vh;display:flex;align-items:flex-end;padding:0 5vw 9vh}
+section div{max-width:30rem;pointer-events:auto;background:color-mix(in srgb,var(--bg) 85%,transparent);padding:14px 18px}
+.hero{align-items:flex-start;padding-top:8vh}.hero div{background:none;max-width:40rem}
+h1,h2{font-weight:500;line-height:1.08;margin:0 0 .5rem}h1{font-size:clamp(2.2rem,5vw,3.6rem)}h2{font-size:1.8rem}
+p{margin:.4rem 0}ul{padding-left:1.1rem;margin:.4rem 0;color:var(--soft);font-size:.95em}
+input{width:100%;accent-color:var(--accent)}b{font-weight:500;color:var(--accent)}
+#ex{position:fixed;right:4vw;top:calc(12px + env(safe-area-inset-top,0px));width:min(200px,45vw);z-index:2;font-size:.95rem}
+@media(max-width:700px){section{padding:0 12px 20px}section div{font-size:15px}h2{font-size:1.35rem}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="3D model of a draw frame. Drag to rotate."></canvas>
+<main>
+<section class="hero" data-v="0,0,29,0,1"><div><h1>Anatomy of a drawing machine</h1><p>The draw frame combines several card slivers and stretches them into one that is more even, with straighter, more parallel fibres.</p></div></section>
+<section data-v="-.5,0,28,0,0"><div><h2>Inside the machine</h2><p>Material runs from left to right: creel, scanning rollers, drafting, condensing and coiling.</p></div></section>
+<section data-v="-6.5,0,18,1,0"><div><h2>Creel and feed cans</h2><p>Usually six or eight cans feed one delivery. Driven rollers lift each sliver out without stretching it.</p><ul><li>Doubling slivers averages out thick and thin places</li></ul></div></section>
+<section data-v="-2.6,.2,8,2,0"><div><h2>Scanning rollers and autoleveller</h2><p>A tongue-and-groove roller pair measures the thickness of the combined slivers. A controller then changes the draft through a servo motor at the moment that section reaches the drafting zone.</p></div></section>
+<section data-v="0,.1,7,3,0"><div><h2>Drafting system</h2><p>Each roller pair runs faster than the one before, so fibres slide past each other and straighten.</p><ul><li>Break draft first, then main draft</li><li>A pressure bar guides short fibres in the main zone</li><li>Total draft is often close to the number of slivers fed</li></ul></div></section>
+<section data-v="2.9,0,7,4,0"><div><h2>Web condenser and calender rollers</h2><p>A nozzle and trumpet gather the thin web into one sliver. Calender rollers press it so more fits in the can.</p></div></section>
+<section data-v="5.8,-.9,13,5,0"><div><h2>Coiler and can changer</h2><p>The coiler tube turns while the can turns slowly below it, laying neat loops. When a can is full, it is pushed out and an empty one takes its place automatically.</p></div></section>
+<section data-v="-.5,0,28,0,0"><div><h2>Run it</h2>
+<label>Delivery speed <b id="sv"></b><input id="s" type="range" min="200" max="1100" step="20" value="600"></label>
+<label>Slivers fed <b id="nv"></b><input id="n" type="range" min="6" max="8" value="6"></label>
+<label>Total draft <b id="dv"></b><input id="d" type="range" min="5" max="10" step="0.1" value="6.5"></label>
+<p>With 5 ktex feed slivers, output is <b id="o"></b> and <b id="p"></b> per delivery at 100% efficiency.</p></div></section>
+</main>
+<label id="ex">Pull apart<input id="e" type="range" min="0" max="100" value="0"></label>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),T=THREE,s=$('s');
+function calc(){const out=$('n').value*5/$('d').value;$('sv').textContent=s.value+' m/min';$('nv').textContent=$('n').value;$('dv').textContent=(+$('d').value).toFixed(1);$('o').textContent=out.toFixed(2)+' ktex';$('p').textContent=(s.value*out*.06).toFixed(0)+' kg/h'}
+['s','n','d'].forEach(i=>$(i).oninput=calc);calc();
+const cv=$('c'),R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+const S=new T.Scene(),C=new T.PerspectiveCamera(36,1,.1,200),cover=new T.Group(),creel=new T.Group();S.add(cover,creel);
+S.add(new T.HemisphereLight(0xffffff,0x334466,.8));const L=new T.DirectionalLight(0xffffff,.8);L.position.set(4,8,8);S.add(L);
+const parts=[],spins=[],flows=[];
+function part(i,off){const g=new T.Group();g.userData={i,off:new T.Vector3(...off),m:[]};S.add(g);parts.push(g);return g}
+function add(g,geo,c,x=0,y=0,z=0,p=g){const m=new T.MeshStandardMaterial({color:c,metalness:.4,roughness:.45,transparent:true});if(g.userData.m)g.userData.m.push(m);const o=new T.Mesh(geo,m);o.position.set(x,y,z);p.add(o);return o}
+const cyl=(a,b,h,o)=>new T.CylinderGeometry(a,b,h,36,1,o),box=(a,b,c)=>new T.BoxGeometry(a,b,c),tor=(a,b)=>new T.TorusGeometry(a,b,10,36);
+const steel=0xaab6c6,dark=0x3b4c66,green=0x2e8270,brass=0xc9a24b,red=0xc4554a,cotton=0xf6efdc,light=0xd8dee8,ink=0x172335;
+function roller(g,x,y,r,c,q){const w=new T.Group();w.position.set(x,y,0);g.add(w);add(g,cyl(r,r,1.8),c,0,0,0,w).rotation.x=Math.PI/2;add(g,box(r*2.03,.04,1.82),dark,0,0,0,w);add(g,cyl(.07,.07,2.4),dark,0,0,0,w).rotation.x=Math.PI/2;spins.push([w,q])}
+// sliver with moving marks showing travel
+function sliver(g,p,r){const c=new T.CatmullRomCurve3(p.map(v=>new T.Vector3(...v)),false,'centripetal');add(g,new T.TubeGeometry(c,60,r,7),cotton);const dots=[...Array(5)].map(()=>add(g,new T.SphereGeometry(r*1.35,8,8),brass));flows.push([c,dots])}
+// 1 creel: six cans
+const cr=part(1,[-2.2,0,0]);
+[-10,-8,-6].forEach((x,i)=>[-1.7,1.7].forEach((z,j)=>{add(cr,cyl(.85,.85,3,true),green,x,-2.4,z).material.side=2;add(cr,tor(.85,.07),steel,x,-.9,z).rotation.x=Math.PI/2;
+sliver(cr,[[x,-1.3,z],[x,1.9,z*.75],[-4.6,1,(i-1)*.3+(j-.5)*.2],[-3.4,0,(i*2+j-2.5)*.18]],.07)}));
+[-10,-8,-6].forEach(x=>roller(cr,x,2.25,.2,red,2));add(cr,box(5,.12,.12),dark,-8,2.6,-2.3);[-10.6,-5.4].forEach(x=>add(cr,box(.15,6.5,.15),dark,x,-.7,-2.3));
+// 2 scanning + servo
+const sc=part(2,[-1,1.2,0]);roller(sc,-2.6,.3,.28,brass,3);roller(sc,-2.6,-.3,.28,steel,-3);
+add(sc,box(1,.8,.3),ink,-2.4,1.5,-1);add(sc,box(.7,.45,.05),0x6fd6bd,-2.4,1.5,-.82);add(sc,cyl(.45,.45,.9),green,-1.1,-1.7,-.9).rotation.x=Math.PI/2;add(sc,box(.08,2.6,.08),brass,-1.8,0,-1.2).rotation.z=.55;
+// 3 drafting: back, middle, front
+[[-1.2,.3,2],[0,.34,3],[1.2,.45,9]].forEach(([x,r,q],i)=>{const lo=part(3,[(i-1)*.7,-.9,0]),hi=part(3,[(i-1)*.7,1.5,0]);roller(lo,x,-r,r,steel,-q);roller(hi,x,.36,.36,red,q*.8)});
+add(part(3,[.3,2.2,0]),cyl(.09,.09,2.2),brass,.7,.2,0).rotation.x=Math.PI/2;
+// 4 condense + calender
+const cl=part(4,[1.6,0,0]);add(cl,new T.CylinderGeometry(.1,.55,.8,24,1,true),brass,2.35,0).rotation.z=-Math.PI/2;roller(cl,3.3,.36,.36,steel,6);roller(cl,3.3,-.36,.36,steel,-6);
+// 5 coiler
+const co=part(5,[3,0,0]),loops=new T.Group(),tube=new T.Group();tube.position.set(5.8,.3,0);loops.position.set(5.8,-3.3,0);co.add(tube,loops);
+add(co,cyl(1.4,1.4,.25),dark,5.8,.3).material.opacity=.5;add(co,tor(1.4,.1),steel,0,0,0,tube).rotation.x=Math.PI/2;add(co,cyl(.14,.14,1.4),brass,.35,.2,0,tube).rotation.z=.5;
+add(co,cyl(1.35,1.35,3.2,true),green,5.8,-2).material.side=2;add(co,tor(1.35,.08),steel,5.8,-.4).rotation.x=Math.PI/2;
+for(let i=0;i<12;i++){const a=i*.9;add(co,tor(.65,.09),cotton,Math.cos(a)*.45,i*.2,Math.sin(a)*.45,loops).rotation.x=Math.PI/2}
+add(co,cyl(1.35,1.35,3.2,true),steel,8.9,-2).material.side=2;
+// combined web and sliver
+const web=part(3,[0,.3,0]);[-.45,-.27,-.09,.09,.27,.45].forEach(z=>sliver(web,[[-3.4,0,z],[-1.2,0,z],[0,0,z],[1.2,.02,z],[2,0,z*.5],[2.7,0,0]],.035));
+sliver(cl,[[2.7,0,0],[3.3,0,0],[4.3,.7,0],[5.4,1,0],[5.9,.3,0]],.09);
+// covered machine
+function rr(x,y,w,h,q=.3){const p=new T.Shape();p.moveTo(x+q,y);p.lineTo(x+w-q,y);p.quadraticCurveTo(x+w,y,x+w,y+q);p.lineTo(x+w,y+h-q);p.quadraticCurveTo(x+w,y+h,x+w-q,y+h);p.lineTo(x+q,y+h);p.quadraticCurveTo(x,y+h,x,y+h-q);p.lineTo(x,y+q);p.quadraticCurveTo(x,y,x+q,y);return p}
+function panel(sh,d,c,z=-d/2){add(cover,new T.ExtrudeGeometry(sh,{depth:d,bevelThickness:.12,bevelSize:.12,bevelSegments:3}),c,0,0,z)}
+panel(rr(-4,-3.4,8,3.2),3.4,light);panel(rr(-4,-.1,3,2.4,.7),3.4,green);panel(rr(-.8,-.1,3.4,2,.9),3.4,dark);panel(rr(2.8,-.1,1.3,1.5),3.4,green);panel(rr(4.3,.4,3,1.2,.5),3,green);
+panel(rr(-.4,.3,2.6,1.1),.04,ink,1.85);[0,1,2,3].forEach(i=>add(cover,cyl(.22,.22,1.9),i%2?red:steel,-.05+i*.63,.8,1.55).rotation.z=Math.PI/2);
+panel(rr(-3.6,.6,2.2,1.2),.04,ink,1.85);add(cover,box(1.5,.75,.05),0x6fd6bd,-2.6,1.2,2.05);add(cover,new T.SphereGeometry(.16,16,12),red,-1.65,1.15,2.08);
+[-3.6,-1.5,.6,2.7].forEach(x=>{panel(rr(x,-3.1,1.8,2.4,.15),.04,0xc3ccda,1.83);add(cover,box(.5,.1,.1),ink,x+.9,-1.1,2.03)});
+add(cover,cyl(.06,.06,1.5),steel,3.4,2.1);add(cover,cyl(.2,.2,.45),0x58c27d,3.4,3);
+[5.8,8.9].forEach(x=>{add(cover,cyl(1.35,1.35,3.2),x<6?green:steel,x,-2);add(cover,tor(1.35,.1),ink,x,-.4).rotation.x=Math.PI/2});
+add(cover,box(21,.06,7),0x8290a8,-.8,-4);
+const secs=[...document.querySelectorAll('section')];
+let yaw=.3,pitch=.16,drag,t=0,last=0,e=0,cur=[0,0,29];
+cv.onpointerdown=v=>{drag=[v.clientX,v.clientY];cv.setPointerCapture(v.pointerId)};
+cv.onpointermove=v=>{if(!drag)return;yaw-=(v.clientX-drag[0])*.008;pitch=Math.max(-.4,Math.min(.9,pitch+(v.clientY-drag[1])*.005));drag=[v.clientX,v.clientY]};
+cv.onpointerup=cv.onpointercancel=()=>drag=null;
+function size(){const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);C.aspect=w/h}addEventListener('resize',size);size();
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function frame(ms){const dt=Math.min((ms-last)/1000,.05);last=ms;if(!still)t+=dt*s.value/600;
+let n=0,best=1e9;secs.forEach((q,i)=>{const b=q.getBoundingClientRect(),d=Math.abs(b.top+b.height/2-innerHeight/2);if(d<best){best=d;n=i}});
+const v=secs[n].dataset.v.split(',').map(Number);cur=cur.map((c,i)=>c+(v[i]-c)*.07);
+const W=cv.clientWidth,H=cv.clientHeight;C.setViewOffset(W,H,0,v[4]?-H*.12:H*.17,W,H);
+cover.visible=!!v[4];$('ex').style.display=v[4]?'none':'';e+=($('e').value/100-e)*.12;
+parts.forEach(g=>{g.visible=!v[4]||g===cr;g.position.copy(g.userData.off).multiplyScalar(v[4]?0:e);g.userData.m.forEach(m=>{const on=g.userData.i==v[3];m.emissive.setHex(on?0x123a30:0);const o=!v[3]||on?1:.25;m.opacity=m.side==2?o*.55:o})});
+spins.forEach(([w,q])=>w.rotation.z=t*q);tube.rotation.y=t*5;loops.rotation.y=t*.5;
+flows.forEach(([c,dots])=>dots.forEach((d,i)=>{d.position.copy(c.getPointAt((i/5+t*.15)%1));d.visible=e<.1}));
+const d=cur[2]*Math.max(1,(cur[2]>20?1.5:1)/C.aspect);
+C.position.set(cur[0]+Math.sin(yaw)*Math.cos(pitch)*d,cur[1]+Math.sin(pitch)*d,Math.cos(yaw)*Math.cos(pitch)*d);C.lookAt(cur[0],cur[1],0);
+R.render(S,C);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

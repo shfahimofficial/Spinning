@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anatomy of a ring spinning machine</title>
+<meta name="claude:search" content="An interactive 3D teardown of one spinning position on a ring frame. Scroll to move from roving through the drafting system to the ring, traveller and spindle, drag to rotate, pull the parts apart, and change spindle speed and twist.">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#e5eaee;--ink:#16223a;--soft:#4a5872;--accent:#a8342a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111b31;--ink:#eef2f4;--soft:#a9b5ca;--accent:#ff8a75;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#111b31;--ink:#eef2f4;--soft:#a9b5ca;--accent:#ff8a75;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 18px/1.55 Newsreader,Georgia,serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+main{position:relative;pointer-events:none}
+section{min-height:100vh;display:flex;align-items:center;padding:0 6vw}
+section div{max-width:23rem;pointer-events:auto}
+h1,h2{font-weight:500;line-height:1.08;margin:0 0 .6rem}
+h1{font-size:clamp(2.6rem,6vw,4.4rem)}h2{font-size:2rem}
+p{margin:.5rem 0}small{color:var(--soft);font-size:.95rem}
+label{display:block;margin-top:.8rem}input{width:100%;accent-color:var(--accent)}
+b{font-weight:500;color:var(--accent)}
+#ex{position:fixed;right:4vw;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(220px,50vw);z-index:2;font-size:.95rem}
+@media(max-width:700px){section{align-items:flex-end;padding:0 16px 90px}section div{background:color-mix(in srgb,var(--bg) 86%,transparent);padding:14px 16px;font-size:16px}h2{font-size:1.5rem}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="3D model of a ring spinning position. Drag to rotate."></canvas>
+<main>
+<section data-v="1,16,0,0"><div><h1>Anatomy of a ring spinning machine</h1><p>A ring frame carries hundreds of spindles, often more than a thousand. Each one does the same job, so one is all you need to take apart.</p><small>Scroll to follow the fibre. Drag to turn the model.</small></div></section>
+<section data-v="5.6,8,0,1"><div><h2>Roving bobbin</h2><p>The raw material is roving, a soft, barely twisted strand of fibres. It hangs from the creel and unwinds as the machine draws it in.</p></div></section>
+<section data-v="3.7,6,.9,2"><div><h2>Drafting system</h2><p>Three pairs of rollers, each faster than the one behind, stretch the roving thinner. A total draft of around 20 to 50 times is common.</p><p>Aprons at the middle pair guide the short fibres so they don’t drift and make thick and thin places.</p></div></section>
+<section data-v="2.2,7,1.2,3"><div><h2>Thread guide and balloon</h2><p>The fine strand passes through a pigtail guide set directly above the spindle. Below it, the spinning yarn flies outward into a balloon.</p></div></section>
+<section data-v="-1.2,5.5,.5,4"><div><h2>Ring and traveller</h2><p>The traveller is a tiny C-shaped clip that the yarn drags around the ring. Each lap puts one turn of twist into the yarn.</p><p>Because it lags slightly behind the spindle, the yarn also winds on. The ring rail moves up and down to build the package in layers.</p></div></section>
+<section data-v="-2.2,8,-.4,5"><div><h2>Spindle and cop</h2><p>The spindle holds a tube and can turn at up to about 25,000 rpm. The filled package is called a cop, and it goes on to winding.</p></div></section>
+<section data-v="-4,8,.2,6"><div><h2>Tape drive</h2><p>A moving tape presses against the wharve at the foot of the spindle and turns it. One tape usually drives a small group of spindles.</p></div></section>
+<section data-v="0,17,0,0"><div><h2>Run it</h2><p>Speed and twist decide how fast yarn comes off the front rollers.</p>
+<label>Spindle speed <b id="rv"></b><input id="r" type="range" min="8000" max="25000" step="500" value="18000"></label>
+<label>Twist <b id="tv"></b><input id="t" type="range" min="400" max="1400" step="20" value="900"></label>
+<p>Delivery: <b id="d"></b><br>Traveller speed on a 42 mm ring: <b id="s"></b></p>
+<small>The animation is slowed hugely so you can see it. Figures ignore twist contraction and traveller lag.</small></div></section>
+</main>
+<label id="ex">Pull apart<input id="e" type="range" min="0" max="100" value="0"></label>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),T=THREE;
+function calc(){const r=+r_.value,t=+t_.value;$('rv').textContent=r.toLocaleString('en')+' rpm';$('tv').textContent=t+' turns/m';$('d').textContent=(r/t).toFixed(1)+' m/min';$('s').textContent=(Math.PI*.042*r/60).toFixed(0)+' m/s'}
+const r_=$('r'),t_=$('t');r_.oninput=t_.oninput=calc;calc();
+const R=new T.WebGLRenderer({canvas:$('c'),antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+const S=new T.Scene(),C=new T.PerspectiveCamera(36,1,.1,100),M=new T.Group();S.add(M);
+S.add(new T.HemisphereLight(0xffffff,0x334466,.8));const L=new T.DirectionalLight(0xffffff,.8);L.position.set(5,8,6);S.add(L);
+const parts=[];
+function part(i,off){const g=new T.Group();g.userData={i,off:new T.Vector3(...off),m:[]};M.add(g);parts.push(g);return g}
+function add(g,geo,color,x=0,y=0,z=0,p=g){const m=new T.MeshStandardMaterial({color,metalness:.45,roughness:.4});g.userData.m.push(m);const o=new T.Mesh(geo,m);o.position.set(x,y,z);p.add(o);return o}
+const cyl=(a,b,h,o)=>new T.CylinderGeometry(a,b,h,40,1,o),tor=(a,b)=>new T.TorusGeometry(a,b,12,56),box=(a,b,c)=>new T.BoxGeometry(a,b,c);
+const steel=0xaab6c4,dark=0x49566d,yarnC=0xf4ecd8,red=0xc8463a,brass=0xc9a24b,blue=0x3d6fb4;
+// 1 roving
+const rov=part(1,[0,1.8,-1.5]);
+add(rov,cyl(.75,.75,1.9),yarnC,0,6.1,-2.4);add(rov,cyl(.2,.2,2.6),blue,0,6.1,-2.4);add(rov,box(.15,.6,.15),dark,0,7.6,-2.4);add(rov,box(2,.15,.15),dark,0,7.9,-2.4);
+// 2 drafting
+const rollers=[];
+[[4.7,-1,0],[4.1,-.2,1],[3.5,.6,2]].forEach(([y,z,k])=>{const g=part(2,[0,.7+(1-k)*.5,(k-1)*1.3]);
+[[-.23,steel,.2],[.23,red,.26]].forEach(([dy,c,rad],j)=>{const w=new T.Group();w.position.set(0,y+dy*1.05,z+dy*.55);g.add(w);
+add(g,cyl(rad,rad,1.1),c,0,0,0,w).rotation.z=Math.PI/2;add(g,box(1.12,.04,rad*2.02),dark,0,0,0,w);
+add(g,cyl(.07,.07,1.6),dark,0,0,0,w).rotation.z=Math.PI/2;rollers.push([w,(k*k+1)*(j?-1:1)])});
+if(k==1)[-.24,.24].forEach(d=>{const a=add(g,tor(.29,.035),0x2c2c34,0,y+d,z+d*.5);a.rotation.y=Math.PI/2;a.scale.x=1.5})});
+// 3 guide
+const gd=part(3,[0,.6,1.6]);
+add(gd,tor(.13,.035),brass,0,2.2,1).rotation.x=Math.PI/2;add(gd,box(.08,.08,1.1),steel,0,2.2,.32);add(gd,box(2,.2,.2),dark,0,2.2,-.25);
+// 4 ring + traveller
+const ring=part(4,[0,0,2.6]),rail=new T.Group();ring.add(rail);
+add(ring,tor(.95,.08),steel,0,0,1,rail).rotation.x=Math.PI/2;
+[-1,1].forEach(s=>add(ring,box(.55,.2,1.1),dark,s*1.3,-.05,1,rail));add(ring,box(3.1,.2,.25),dark,0,-.05,-.15,rail);
+[-1.55,1.55].forEach(x=>add(ring,box(.2,.2,1.2),dark,x,-.05,.45,rail));
+const trv=add(ring,tor(.13,.04),brass,0,0,1,rail);
+// 5 spindle + cop
+const sp=part(5,[0,0,0]),spin=new T.Group();spin.position.z=1;sp.add(spin);
+add(sp,cyl(.07,.1,5.2),steel,0,-1.3,0,spin);add(sp,cyl(.2,.25,4.2),blue,0,-1.4,0,spin);
+const cop=part(5,[2.4,0,0]),cs=new T.Group();cs.position.z=1;cop.add(cs);
+const prof=[[.27,-3.1],[.75,-2.7],[.75,-1.4],[.27,-.5]].map(p=>new T.Vector2(...p));
+add(cop,new T.LatheGeometry(prof,48),yarnC,0,0,0,cs);
+for(let i=0;i<9;i++)add(cop,tor(.755,.012),0xd5c9ab,0,-2.65+i*.15,0,cs).rotation.x=Math.PI/2;
+const bol=part(5,[0,-.9,0]);add(bol,cyl(.3,.38,.9),dark,0,-4.35,1);add(bol,box(3,.25,.8),dark,0,-4.9,1);
+// 6 wharve + tape
+const tp=part(6,[-2.2,-.7,0]);
+add(tp,cyl(.36,.36,.45),brass,0,-3.65,1);const pul=add(tp,cyl(.55,.55,.55),steel,-2.6,-3.65,.2);add(tp,box(.9,.06,.06),dark,0,0,0,pul);
+[[1.36,1.36],[-.35,.75]].forEach(([a,b])=>{const dx=2.6,dz=b-a*0-(a>0?.75:-.35);const z0=a>0?1.36:.6,z1=a>0?.75:-.35;const m=add(tp,box(Math.hypot(2.6,z0-z1),.3,.04),0x3a8f7a,-1.3,-3.65,(z0+z1)/2);m.rotation.y=-Math.atan2(z0-z1,2.6)});
+// yarn
+const ym=new T.LineBasicMaterial({color:0xfff6df,transparent:true});
+const gm=new T.LineBasicMaterial({color:0x8d9ab5,transparent:true,opacity:.3});
+function line(n,m){const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3));const l=new T.Line(g,m);l.frustumCulled=false;M.add(l);return l}
+function set(l,pts){const a=l.geometry.attributes.position;pts.forEach((p,i)=>a.setXYZ(i,...p));a.needsUpdate=true}
+const feed=line(6,ym),bal=line(41,ym),ghosts=[...Array(10)].map(()=>line(41,gm));
+function balloon(a,ry){return [...Array(41)].map((_,i)=>{const u=i/40,rad=u*.95+Math.sin(Math.PI*u)*.65,q=a-(1-u)*.9;return[Math.cos(q)*rad,2.2+(ry-2.2)*u,1+Math.sin(q)*rad]})}
+const secs=[...document.querySelectorAll('section')];
+let yaw=.6,pitch=.12,drag=null,ang=0,last=0,cur=[1,16,0],e=0;
+const cv=$('c');cv.onpointerdown=v=>{drag=[v.clientX,v.clientY];cv.setPointerCapture(v.pointerId)};
+cv.onpointermove=v=>{if(!drag)return;yaw-=(v.clientX-drag[0])*.008;pitch=Math.max(-.5,Math.min(.8,pitch+(v.clientY-drag[1])*.005));drag=[v.clientX,v.clientY]};
+cv.onpointerup=cv.onpointercancel=()=>drag=null;
+function size(){const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);C.aspect=w/h;w>700?C.setViewOffset(w,h,-w*.18,0,w,h):C.setViewOffset(w,h,0,h*.18,w,h)}
+addEventListener('resize',size);size();
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function frame(ms){const dt=Math.min((ms-last)/1000,.05);last=ms;
+let n=0,best=1e9;secs.forEach((s,i)=>{const b=s.getBoundingClientRect(),d=Math.abs(b.top+b.height/2-innerHeight/2);if(d<best){best=d;n=i}});
+const v=secs[n].dataset.v.split(',').map(Number);cur=cur.map((c,i)=>c+(v[i]-c)*.07);
+e+=($('e').value/100-e)*.12;
+if(!still)ang+=dt*r_.value/18000*5;
+parts.forEach(g=>{g.position.copy(g.userData.off).multiplyScalar(e);g.userData.m.forEach(m=>{const on=g.userData.i==v[3];m.emissive.setHex(on?0x5a3010:0);m.transparent=true;m.opacity=!v[3]||on?1:.35})});
+rollers.forEach(([w,k])=>w.rotation.x=-ang*k*.2);
+const ry=-1.65+Math.sin(ang*.18)*.8;rail.position.y=ry;
+spin.rotation.y=cs.rotation.y=-ang;pul.rotation.y=-ang*.5;
+trv.position.set(Math.cos(ang)*.95,0,1+Math.sin(ang)*.95);trv.rotation.y=-ang;
+ym.opacity=Math.max(0,1-e*4);gm.opacity=ym.opacity*.25;
+set(feed,[[0,5.35,-2.4+.75],[0,4.72,-1.1],[0,4.1,-.2],[0,3.5,.6],[0,3.3,.75],[0,2.2,1]]);
+set(bal,balloon(ang,ry));ghosts.forEach((g,i)=>set(g,balloon(i*Math.PI/5,ry)));
+const dist=cur[1]*(innerWidth<700?1.35:1),ty=cur[0];
+C.position.set(Math.sin(yaw+cur[2])*Math.cos(pitch)*dist,ty+Math.sin(pitch)*dist,Math.cos(yaw+cur[2])*Math.cos(pitch)*dist);C.lookAt(0,ty,0);
+R.render(S,C);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

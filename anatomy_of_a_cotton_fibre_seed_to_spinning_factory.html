@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anatomy of a cotton fibre: From farm to spinning mill</title>
+<meta name="description" content="An interactive 3D editorial teardown of a cotton fibre from farming and harvesting through ginning, cell-wall ultrastructure, HVI grading (Maturity, Mic, Colour Grade), and ring spinning.">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,500&display=swap" rel="stylesheet">
+<style>
+/* Exact editorial design tokens matching light & dark system schemes */
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#e5eaee;
+  --ink:#16223a;
+  --soft:#4a5872;
+  --accent:#a8342a;
+  color-scheme:light;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --bg:#111b31;
+    --ink:#eef2f4;
+    --soft:#a9b5ca;
+    --accent:#ff8a75;
+    color-scheme:dark;
+  }
+}
+:root[data-theme=dark]{
+  --bg:#111b31;
+  --ink:#eef2f4;
+  --soft:#a9b5ca;
+  --accent:#ff8a75;
+  color-scheme:dark;
+}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:300 18px/1.55 Newsreader,Georgia,serif;
+  -webkit-font-smoothing:antialiased;
+}
+canvas{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  touch-action:pan-y;
+  cursor:grab;
+}
+canvas:active{cursor:grabbing}
+main{
+  position:relative;
+  pointer-events:none;
+}
+section{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  padding:0 6vw;
+}
+section div{
+  max-width:24rem;
+  pointer-events:auto;
+}
+h1,h2{
+  font-weight:500;
+  line-height:1.08;
+  margin:0 0 .6rem;
+}
+h1{font-size:clamp(2.4rem,5.4vw,4.1rem)}
+h2{font-size:1.95rem}
+p{margin:.5rem 0}
+small{color:var(--soft);font-size:.93rem;display:block;margin-top:.45rem}
+label{display:block;margin-top:.75rem;font-size:.96rem}
+input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer;margin-top:.2rem}
+select{
+  width:100%;
+  margin-top:.25rem;
+  padding:6px 8px;
+  font:300 .95rem Newsreader,Georgia,serif;
+  color:var(--ink);
+  background:color-mix(in srgb,var(--bg) 75%,transparent);
+  border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);
+  border-radius:5px;
+  cursor:pointer;
+}
+b{font-weight:500;color:var(--accent)}
+.metrics{
+  margin-top:.8rem;
+  padding-top:.6rem;
+  border-top:1px solid color-mix(in srgb,var(--ink) 16%,transparent);
+  font-size:.95rem;
+  line-height:1.62;
+}
+#ex{
+  position:fixed;
+  right:4vw;
+  bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  width:min(220px,50vw);
+  z-index:2;
+  font-size:.95rem;
+  background:color-mix(in srgb,var(--bg) 72%,transparent);
+  backdrop-filter:blur(6px);
+  padding:8px 12px;
+  border-radius:6px;
+}
+@media(max-width:700px){
+  section{align-items:flex-end;padding:0 16px 96px}
+  section div{
+    background:color-mix(in srgb,var(--bg) 88%,transparent);
+    backdrop-filter:blur(8px);
+    padding:14px 16px;
+    border-radius:8px;
+    font-size:16px;
+  }
+  h2{font-size:1.48rem}
+}
+</style>
+</head>
+<body>
+
+<canvas id="c" aria-label="Interactive 3D anatomical model of a cotton fibre from farm to spinning mill. Drag to rotate."></canvas>
+
+<main>
+  <!-- Chapter 1: Title & Overview -->
+  <section data-v="0.2,18.2,0,0">
+    <div>
+      <h1>Anatomy of a cotton fibre</h1>
+      <p>From a single seed planted in warm spring soil to high-strength ring-spun yarn in the mill—a <b>160-day</b> agricultural and mechanical journey inside one elongated epidermal cell.</p>
+      <small>Scroll from farm to factory. Drag to turn the 3D model.</small>
+    </div>
+  </section>
+
+  <!-- Chapter 2: Cotton Farming & Boll Development -->
+  <section data-v="-5.1,8.8,0.22,1">
+    <div>
+      <h2>Cotton farming and boll growth</h2>
+      <p>Planted at <b>18°C+</b> soil warmth, the cotton shrub flowers around day 60. Inside each green boll, lint cells elongate for <b>0–20 days</b> to establish final staple length.</p>
+      <p>From days <b>20–50</b>, sunlight, irrigation, and heat drive secondary cellulose wall thickening until the four-lock boll cracks open for clean harvest before rain or frost stains the lint.</p>
+    </div>
+  </section>
+
+  <!-- Chapter 3: Ginning & Opening -->
+  <section data-v="-3.2,7.8,-0.32,2">
+    <div>
+      <h2>Ginning and blowroom opening</h2>
+      <p>In the gin, rotating saws or leather rollers pull lint fibres clean off the fuzzy seedcoat, separating spinnable staple from oil-rich cottonseed and short linters.</p>
+      <p>Pressed into <b>227 kg</b> bales, cotton enters the spinning mill’s blowroom and cards, where rotating wire cylinders disentangle tufts and align fibres into a parallel sliver.</p>
+    </div>
+  </section>
+
+  <!-- Chapter 4: Cuticle & Primary Wall -->
+  <section data-v="-0.8,6.7,0.48,3">
+    <div>
+      <h2>Cuticle and primary wall</h2>
+      <p>The outermost sheath is a <b>0.2 µm</b> hydrophobic cuticle of natural waxes and pectins—vital for smooth fibre-to-metal lubrication during high-speed carding and drafting.</p>
+      <p>Beneath it lies the primary wall: a criss-cross basketweave of cellulose microfibrils that restrains radial swelling while the cell elongates on the farm.</p>
+    </div>
+  </section>
+
+  <!-- Chapter 5: Secondary Wall & Maturity -->
+  <section data-v="0.4,6.3,-0.28,4">
+    <div>
+      <h2>Secondary wall and maturity</h2>
+      <p>Concentric S1 and S2 layers of pure alpha-cellulose (<b>~94%</b> of dry weight) spiral at a <b>20°–30°</b> helix angle with periodic structural reversals for strength.</p>
+      <p><b>Fibre maturity</b> measures how thick this secondary wall grows relative to the lumen. Immature thin-walled fibres tangle into <b>neps</b> and dye pale, whereas mature fibres spin strong, rich yarn.</p>
+    </div>
+  </section>
+
+  <!-- Chapter 6: Lumen & Natural Convolutions -->
+  <section data-v="1.5,6.2,0.4,5">
+    <div>
+      <h2>Lumen and convolutions</h2>
+      <p>When the boll splits open in the field, living protoplasm inside the central <b>lumen</b> evaporates, collapsing the hollow tube into a signature kidney-bean cross-section.</p>
+      <p>Drying twists the collapsed ribbon into <b>50–100 convolutions/cm</b>—natural interlocking kinks that give cotton fibres friction and cohesion during drafting.</p>
+    </div>
+  </section>
+
+  <!-- Chapter 7: HVI Quality Grading — Maturity, Mic & Colour Grade -->
+  <section data-v="2.4,7.4,-0.35,6">
+    <div>
+      <h2>HVI grading: Maturity, Mic and Colour</h2>
+      <p>Before mixing bale laydowns, spinning mills test every bale on High Volume Instrument (HVI) lines across three decisive metrics:</p>
+      <p><b>Maturity Ratio (M)</b> tracks cell-wall thickening (<b>0.85–0.95</b> ideal). <b>Micronaire (Mic)</b> measures airflow permeability combining fineness and maturity (<b>3.5–4.9 µg/in</b> sweet spot).</p>
+      <p><b>Colour Grade (Rd &amp; +b)</b> plots reflectance brightness (<b>Rd</b>) against yellowness (<b>+b</b>)—capturing weather stain, insect honeydew, or ginning heat.</p>
+    </div>
+  </section>
+
+  <!-- Chapter 8: Spinning Factory & Interactive HVI-to-Yarn Lab -->
+  <section data-v="0.2,18.2,0,0">
+    <div>
+      <h2>Spinning factory and HVI lab</h2>
+      <p>Adjust farm maturity, Micronaire fineness, and USDA Colour Grade to see how raw bale properties reshape the 3D fibre and ring-spun yarn.</p>
+
+      <label>Fibre maturity ratio (M) <b id="mv">0.88</b>
+        <input id="mat" type="range" min="0.55" max="1.05" step="0.01" value="0.88">
+      </label>
+
+      <label>Micronaire (Mic) <b id="micv">4.2 µg/in</b>
+        <input id="micIn" type="range" min="2.8" max="5.6" step="0.1" value="4.2">
+      </label>
+
+      <label>USDA Colour Grade (Rd / +b)
+        <select id="colGrade">
+          <option value="11-1">11-1 · Good Middling (Rd 82%, +b 7.8)</option>
+          <option value="21-1">21-1 · Strict Middling (Rd 79%, +b 8.2)</option>
+          <option value="31-1" selected>31-1 · Middling (Rd 76%, +b 8.5)</option>
+          <option value="41-1">41-1 · Strict Low Middling (Rd 72%, +b 8.8)</option>
+          <option value="32-1">32-1 · Middling Light Spotted (Rd 73%, +b 10.4)</option>
+          <option value="33-1">33-1 · Middling Spotted (Rd 69%, +b 12.2)</option>
+        </select>
+      </label>
+
+      <div class="metrics">
+        Wall thickness: <b id="wall">3.3 µm</b> · Fineness: <b id="mtex">165 mtex</b><br>
+        Colorimeter: <b id="rdb">Rd 76% / +b 8.5</b> · Fibres/section: <b id="fsec">112</b><br>
+        Nep &amp; dye risk: <b id="risk">Low (Uniform)</b> · Tenacity: <b id="ten">18.9 RKM</b>
+      </div>
+      <small>Low maturity + low Mic creates neps and light dye specks; high Mic reduces fibres per yarn cross-section.</small>
+    </div>
+  </section>
+</main>
+
+<!-- Fixed bottom-right Dissect / Pull Apart control matching reference -->
+<label id="ex">Pull apart<input id="e" type="range" min="0" max="100" value="0"></label>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const T = THREE;
+
+/* ============================================================================
+   1. HVI & TEXTILE ENGINEERING CALCULATIONS (MATURITY, MIC & COLOUR GRADE)
+   ============================================================================ */
+const matInput = $('mat');
+const micInput = $('micIn');
+const gradeSelect = $('colGrade');
+
+const COLOUR_GRADES = {
+  '11-1': { name: 'Good Middling', rd: 82.0, pb: 7.8, lintHex: 0xfbf8f1, bollHex: 0xf9f6ee, yarnHex: 0xfcf9f2, badgeHex: 0xf4f1e8 },
+  '21-1': { name: 'Strict Middling', rd: 79.0, pb: 8.2, lintHex: 0xf6f1e4, bollHex: 0xf4efe2, yarnHex: 0xf8f3e6, badgeHex: 0xeee8d8 },
+  '31-1': { name: 'Middling', rd: 76.0, pb: 8.5, lintHex: 0xf0e8d5, bollHex: 0xede5d2, yarnHex: 0xf3ecda, badgeHex: 0xe6dec9 },
+  '41-1': { name: 'Strict Low Middling', rd: 72.0, pb: 8.8, lintHex: 0xdfd8c8, bollHex: 0xd9d2c2, yarnHex: 0xe3dccb, badgeHex: 0xd1c9b8 },
+  '32-1': { name: 'Light Spotted', rd: 73.0, pb: 10.4, lintHex: 0xead8b5, bollHex: 0xe6d2ad, yarnHex: 0xeddcb9, badgeHex: 0xe0caa0 },
+  '33-1': { name: 'Spotted', rd: 69.0, pb: 12.2, lintHex: 0xdec08d, bollHex: 0xd8b882, yarnHex: 0xe2c593, badgeHex: 0xd3b075 }
+};
+
+let maturity = 0.88;
+let micronaire = 4.2;
+let currentGradeKey = '31-1';
+
+function updateMetrics() {
+  maturity = parseFloat(matInput.value);
+  micronaire = parseFloat(micInput.value);
+  currentGradeKey = gradeSelect.value;
+  const grade = COLOUR_GRADES[currentGradeKey];
+
+  $('mv').textContent = maturity.toFixed(2);
+  $('micv').textContent = micronaire.toFixed(1) + ' µg/in';
+
+  // Secondary wall thickness (µm) scales directly with Maturity Ratio
+  const wallThick = (1.25 + (maturity - 0.55) * 4.4).toFixed(1);
+
+  // Gravimetric fineness H (mtex): Mic relates to M * H
+  const finenessMtex = Math.round((micronaire * 39.37) / Math.max(0.65, Math.sqrt(maturity)));
+
+  // Fibres per cross-section in a standard Ne 30 (19.7 tex) ring-spun yarn
+  const fibresPerSection = Math.max(65, Math.round(19683 / finenessMtex));
+
+  // Nep & Dyeing Risk assessment
+  let riskText = 'Low (Uniform)';
+  if (maturity < 0.72 && micronaire < 3.4) riskText = 'High (Neps + White Specks)';
+  else if (maturity < 0.76) riskText = 'Elevated (Light Dyeing)';
+  else if (micronaire > 5.0) riskText = 'Coarse (Low Cohesion)';
+  else if (grade.pb > 10.0) riskText = 'Moderate (Yellow Cast)';
+
+  // Predicted Ring Yarn Tenacity (RKM / cN/tex)
+  // Rewards mature walls + optimal fibre count per cross-section; penalizes extremes
+  const matBonus = (maturity - 0.55) * 10.5;
+  const micPenalty = Math.abs(micronaire - 4.1) * 1.15;
+  const gradePenalty = grade.rd < 73 ? 0.5 : 0;
+  const tenacity = Math.max(12.2, (15.8 + matBonus - micPenalty - gradePenalty)).toFixed(1);
+
+  $('wall').textContent = `${wallThick} µm`;
+  $('mtex').textContent = `${finenessMtex} mtex`;
+  $('rdb').textContent = `Rd ${grade.rd.toFixed(0)}% / +b ${grade.pb.toFixed(1)}`;
+  $('fsec').textContent = `${fibresPerSection}`;
+  $('risk').textContent = riskText;
+  $('ten').textContent = `${tenacity} RKM`;
+}
+
+matInput.oninput = micInput.oninput = gradeSelect.oninput = updateMetrics;
+updateMetrics();
+
+/* ============================================================================
+   2. THREE.JS SCENE, RENDERER & LIGHTING SETUP
+   ============================================================================ */
+const canvas = $('c');
+const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+const scene = new T.Scene();
+const camera = new T.PerspectiveCamera(36, 1, 0.1, 100);
+const world = new T.Group();
+scene.add(world);
+
+scene.add(new T.HemisphereLight(0xffffff, 0x3b4963, 0.88));
+const keyLight = new T.DirectionalLight(0xfff9f0, 0.85);
+keyLight.position.set(6, 9, 7);
+scene.add(keyLight);
+const rimLight = new T.DirectionalLight(0xb8c9e6, 0.45);
+rimLight.position.set(-6, -3, -5);
+scene.add(rimLight);
+
+const parts = [];
+function createPart(chapterIndex, explodeOffset) {
+  const group = new T.Group();
+  group.userData = {
+    i: chapterIndex,
+    off: new T.Vector3(...explodeOffset),
+    mats: []
+  };
+  world.add(group);
+  parts.push(group);
+  return group;
+}
+
+function addMesh(partGroup, geo, color, opts = {}, x = 0, y = 0, z = 0, parent = partGroup) {
+  const mat = new T.MeshStandardMaterial({
+    color,
+    metalness: opts.metalness ?? 0.12,
+    roughness: opts.roughness ?? 0.58,
+    side: opts.side ?? T.FrontSide,
+    transparent: true,
+    opacity: opts.opacity ?? 1
+  });
+  partGroup.userData.mats.push(mat);
+  const mesh = new T.Mesh(geo, mat);
+  mesh.position.set(x, y, z);
+  if (opts.rx) mesh.rotation.x = opts.rx;
+  if (opts.ry) mesh.rotation.y = opts.ry;
+  if (opts.rz) mesh.rotation.z = opts.rz;
+  parent.add(mesh);
+  return mesh;
+}
+
+/* ============================================================================
+   3. PROCEDURAL KIDNEY-BEAN / CONVOLUTED COTTON FIBRE GEOMETRY BUILDER
+   ============================================================================ */
+function beanPoint(theta, scaleR, collapseAmount, twistAngle) {
+  const indent = collapseAmount * Math.sin(theta) * (0.45 + 0.55 * Math.cos(theta));
+  const x = scaleR * 1.32 * Math.cos(theta);
+  const z = scaleR * (0.62 * Math.sin(theta) - indent * 0.65);
+
+  const c = Math.cos(twistAngle);
+  const s = Math.sin(twistAngle);
+  return [x * c - z * s, x * s + z * c];
+}
+
+function buildFibreLayerGeometry(options) {
+  const {
+    outerScale,
+    innerScale,
+    yMin,
+    yMax,
+    ySegs = 56,
+    radSegs = 48,
+    cutStart = 0.18 * Math.PI,
+    cutEnd = 0.88 * Math.PI,
+    cutYMin = -0.8,
+    cutYMax = 1.6,
+    matVal = 0.88,
+    micVal = 4.2
+  } = options;
+
+  // Higher maturity = plumper cell wall; lower maturity = deeply collapsed ribbon
+  const collapse = Math.max(0.28, 0.94 - (matVal - 0.55) * 0.88);
+  // Micronaire scales radial outer fineness of the fibre
+  const radialFineness = 0.84 + ((micVal - 2.8) / 2.8) * 0.34;
+  const twistRate = 1.32;
+
+  const arcSpan = (Math.PI * 2) - (cutEnd - cutStart);
+  const positions = [];
+  const indices = [];
+  const ringVerts = (radSegs + 1) * 2;
+
+  for (let iy = 0; iy <= ySegs; iy++) {
+    const v = iy / ySegs;
+    const y = yMin + (yMax - yMin) * v;
+
+    let taper = 1.0;
+    if (v < 0.16) taper = 0.35 + 0.65 * Math.sin((v / 0.16) * (Math.PI / 2));
+    else if (v > 0.84) taper = 0.38 + 0.62 * Math.cos(((v - 0.84) / 0.16) * (Math.PI / 2));
+
+    const revPhase = Math.sin((y - 0.2) * 0.85) * 1.35 * twistRate;
+    const inCutWindow = (y >= cutYMin && y <= cutYMax);
+    const localArc = inCutWindow ? arcSpan : Math.PI * 2;
+    const localStart = inCutWindow ? cutEnd : 0;
+
+    for (let ir = 0; ir <= radSegs; ir++) {
+      const u = ir / radSegs;
+      const theta = localStart + u * localArc;
+
+      const [ox, oz] = beanPoint(theta, outerScale * radialFineness * taper, collapse, revPhase);
+      const [ix, iz] = beanPoint(theta, innerScale * radialFineness * taper, collapse * 1.06, revPhase);
+
+      positions.push(ox, y, oz);
+      positions.push(ix, y, iz);
+    }
+  }
+
+  for (let iy = 0; iy < ySegs; iy++) {
+    for (let ir = 0; ir < radSegs; ir++) {
+      const a0 = iy * ringVerts + ir * 2;
+      const b0 = iy * ringVerts + (ir + 1) * 2;
+      const c0 = (iy + 1) * ringVerts + (ir + 1) * 2;
+      const d0 = (iy + 1) * ringVerts + ir * 2;
+
+      indices.push(a0, b0, c0, a0, c0, d0);
+      const a1 = a0 + 1, b1 = b0 + 1, c1 = c0 + 1, d1 = d0 + 1;
+      indices.push(a1, c1, b1, a1, d1, c1);
+
+      if (ir === 0) indices.push(a0, d0, d1, a0, d1, a1);
+      if (ir === radSegs - 1) indices.push(b0, c1, c0, b0, b1, c1);
+    }
+  }
+
+  for (let ir = 0; ir < radSegs; ir++) {
+    const bA0 = ir * 2, bB0 = (ir + 1) * 2;
+    indices.push(bA0, bA0 + 1, bB0 + 1, bA0, bB0 + 1, bB0);
+    const topOff = ySegs * ringVerts;
+    const tA0 = topOff + ir * 2, tB0 = topOff + (ir + 1) * 2;
+    indices.push(tA0, tB0 + 1, tA0 + 1, tA0, tB0, tB0 + 1);
+  }
+
+  const geo = new T.BufferGeometry();
+  geo.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/* ============================================================================
+   4. ASSEMBLE THE 6 ANATOMICAL & INDUSTRIAL CHAPTER GROUPS
+   ============================================================================ */
+const colSoilDark = 0x4b3b2d;
+const colPlantGreen = 0x4a6b48;
+const colBractBrown = 0x7c5c3e;
+const colSeedDark = 0x3b281c;
+const colCuticleWax = 0xd9a84e;
+const colPrimaryWall = 0x568278;
+const colSecondaryS1 = 0xc85846;
+const colLumenCore = 0x6b2f35;
+
+// --- PART 1: COTTON FARMING, SOIL, PLANT & OPEN BOLL (Chapter 2) ---
+const farmPart = createPart(1, [0, -1.8, 0]);
+const farmGroup = new T.Group();
+farmGroup.position.set(0, -5.2, 0);
+farmPart.add(farmGroup);
+
+// Cultivated agricultural soil mound
+const soilGeo = new T.CylinderGeometry(1.45, 1.85, 0.34, 32);
+addMesh(farmPart, soilGeo, colSoilDark, { roughness: 0.95 }, 0, -1.18, 0, farmGroup);
+
+// Woody cotton plant stem & leaf petioles rising from soil
+addMesh(farmPart, new T.CylinderGeometry(0.08, 0.12, 1.15, 12), colPlantGreen, { roughness: 0.8 }, 0, -0.58, 0, farmGroup);
+
+// Three serrated-style botanical cotton leaves/bracts cupping the boll
+for (let b = 0; b < 3; b++) {
+  const ang = (b * Math.PI * 2) / 3 + 0.2;
+  const leafGeo = new T.ConeGeometry(0.65, 1.1, 4);
+  const leaf = addMesh(farmPart, leafGeo, colPlantGreen, {
+    roughness: 0.78,
+    rx: 1.08,
+    ry: ang
+  }, Math.cos(ang) * 0.58, -0.28, Math.sin(ang) * 0.58, farmGroup);
+  leaf.scale.set(1.1, 1.0, 0.18);
+}
+
+// 4 open woody boll carpels (burr)
+for (let k = 0; k < 4; k++) {
+  const angle = (k * Math.PI) / 2 + 0.35;
+  const carpelGeo = new T.SphereGeometry(1.12, 24, 18, 0, Math.PI * 0.65, 0.2, Math.PI * 0.65);
+  const carpel = addMesh(farmPart, carpelGeo, colBractBrown, {
+    roughness: 0.85,
+    side: T.DoubleSide,
+    rx: 0.68,
+    ry: angle
+  }, Math.cos(angle) * 0.4, -0.15, Math.sin(angle) * 0.4, farmGroup);
+  carpel.scale.set(0.85, 1.1, 0.55);
+}
+
+// Fluffy boll locule cotton puffs (dynamically tinted by Colour Grade)
+const bollPuffMats = [];
+for (let k = 0; k < 6; k++) {
+  const a = (k / 6) * Math.PI * 2;
+  const puff = addMesh(farmPart, new T.DodecahedronGeometry(0.66, 2), COLOUR_GRADES['31-1'].bollHex, {
+    roughness: 0.92
+  }, Math.cos(a) * 0.6, 0.12 + (k % 2) * 0.14, Math.sin(a) * 0.6, farmGroup);
+  puff.scale.set(1.05, 0.82, 0.95);
+  bollPuffMats.push(puff.material);
+}
+
+// --- PART 2: GINNING & SEED SEPARATION (Chapter 3) ---
+const ginPart = createPart(2, [1.5, -0.8, 0.6]);
+const ginGroup = new T.Group();
+ginGroup.position.set(0, -3.55, 0);
+ginPart.add(ginGroup);
+
+// Central pear-shaped dark cottonseed emerging from boll
+const seedGeo = new T.SphereGeometry(0.52, 32, 24);
+seedGeo.scale(0.82, 1.35, 0.82);
+addMesh(ginPart, seedGeo, colSeedDark, { roughness: 0.72 }, 0, 0, 0, ginGroup);
+
+// Ginning saw-tooth disc & roller separating lint from seedcoat
+const ginDisc = addMesh(ginPart, new T.TorusGeometry(0.88, 0.035, 10, 48), 0x8d99ae, {
+  metalness: 0.72,
+  roughness: 0.28,
+  rx: Math.PI / 2
+}, 0, 0.22, 0, ginGroup);
+
+// Short fuzzy linter hairs on the ginned seedcoat
+const linterGeo = new T.CylinderGeometry(0.007, 0.015, 0.24, 5);
+const linterMats = [];
+for (let i = 0; i < 120; i++) {
+  const phi = Math.acos(1 - (2 * (i + 0.5)) / 120);
+  const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+  const nx = Math.sin(phi) * Math.cos(theta);
+  const ny = Math.cos(phi);
+  const nz = Math.sin(phi) * Math.sin(theta);
+
+  const hair = addMesh(ginPart, linterGeo, COLOUR_GRADES['31-1'].lintHex, { roughness: 0.9 },
+    nx * 0.43, ny * 0.7, nz * 0.43, ginGroup);
+  hair.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(nx, ny, nz).normalize());
+  linterMats.push(hair.material);
+}
+
+// --- PART 3: CUTICLE & PRIMARY WALL (Chapter 4) ---
+const outerWallPart = createPart(3, [-1.45, 0, 0.85]);
+let cuticleMesh = addMesh(outerWallPart, buildFibreLayerGeometry({
+  outerScale: 1.06, innerScale: 1.00, yMin: -2.9, yMax: 3.1,
+  cutStart: 0.08 * Math.PI, cutEnd: 0.98 * Math.PI, cutYMin: -2.0, cutYMax: 2.2
+}), colCuticleWax, { roughness: 0.35, metalness: 0.15 });
+
+let primaryMesh = addMesh(outerWallPart, buildFibreLayerGeometry({
+  outerScale: 0.99, innerScale: 0.91, yMin: -2.9, yMax: 3.1,
+  cutStart: 0.14 * Math.PI, cutEnd: 0.92 * Math.PI, cutYMin: -1.8, cutYMax: 2.0
+}), colPrimaryWall, { roughness: 0.55 });
+
+const primaryLattice = new T.Group();
+outerWallPart.add(primaryLattice);
+for (let i = -7; i <= 7; i++) {
+  const ring = addMesh(outerWallPart, new T.TorusGeometry(0.95, 0.012, 6, 42, Math.PI * 1.15), 0x89b5aa, {
+    roughness: 0.4,
+    rx: Math.PI / 2 + (i % 2 === 0 ? 0.28 : -0.28),
+    rz: 0.3
+  }, 0, i * 0.24, 0, primaryLattice);
+  ring.scale.set(1.25, 0.62, 1);
+}
+
+// --- PART 4: SECONDARY WALL S1 & S2 CELLULOSE FIBRILS (Chapter 5) ---
+const secondaryPart = createPart(4, [0.95, 0, 0.75]);
+let s1Mesh = addMesh(secondaryPart, buildFibreLayerGeometry({
+  outerScale: 0.90, innerScale: 0.81, yMin: -2.9, yMax: 3.1,
+  cutStart: 0.20 * Math.PI, cutEnd: 0.86 * Math.PI, cutYMin: -1.6, cutYMax: 1.8
+}), colSecondaryS1, { roughness: 0.5 });
+
+let s2Mesh = addMesh(secondaryPart, buildFibreLayerGeometry({
+  outerScale: 0.80, innerScale: 0.30, yMin: -2.9, yMax: 3.1,
+  cutStart: 0.26 * Math.PI, cutEnd: 0.80 * Math.PI, cutYMin: -1.4, cutYMax: 1.6
+}), COLOUR_GRADES['31-1'].lintHex, { roughness: 0.48 });
+
+const fibrilMat = new T.LineBasicMaterial({ color: 0xb89668, transparent: true, opacity: 0.75 });
+for (let f = 0; f < 10; f++) {
+  const pts = [];
+  const baseAngle = Math.PI * 0.95 + (f / 10) * Math.PI * 1.15;
+  for (let s = 0; s <= 44; s++) {
+    const v = s / 44;
+    const y = -2.4 + v * 4.8;
+    const reversal = Math.sin((y - 0.2) * 0.85) * 1.35;
+    const theta = baseAngle + reversal * 0.85;
+    const [fx, fz] = beanPoint(theta, 0.62, 0.55, reversal);
+    pts.push(new T.Vector3(fx, y, fz));
+  }
+  secondaryPart.add(new T.Line(new T.BufferGeometry().setFromPoints(pts), fibrilMat));
+}
+
+// --- PART 5: CENTRAL LUMEN & CONVOLUTIONS (Chapter 6) ---
+const lumenPart = createPart(5, [1.55, 0, -0.75]);
+let lumenMesh = addMesh(lumenPart, buildFibreLayerGeometry({
+  outerScale: 0.29, innerScale: 0.08, yMin: -2.8, yMax: 3.0,
+  cutStart: 0.30 * Math.PI, cutEnd: 0.76 * Math.PI, cutYMin: -1.2, cutYMax: 1.4
+}), colLumenCore, { roughness: 0.62 });
+
+const convMarkers = new T.Group();
+lumenPart.add(convMarkers);
+for (let k = -4; k <= 4; k++) {
+  const y = k * 0.5;
+  const band = addMesh(lumenPart, new T.TorusGeometry(0.42, 0.015, 8, 36), 0xc8463a, {
+    roughness: 0.4,
+    rx: Math.PI / 2
+  }, 0, y, 0, convMarkers);
+  band.scale.set(1.35, 0.55, 1);
+}
+
+// --- PART 6: HVI GRADING & RING-SPUN YARN (Chapters 7 & 8) ---
+const yarnPart = createPart(6, [0, 1.75, 0]);
+const yarnGroup = new T.Group();
+yarnGroup.position.set(0, 4.7, 0);
+yarnPart.add(yarnGroup);
+
+// HVI Colorimeter / Airflow Caliper Ring & Traveller
+addMesh(yarnPart, new T.TorusGeometry(0.75, 0.055, 14, 48), 0x8d99ae, {
+  metalness: 0.65,
+  roughness: 0.3,
+  rx: Math.PI / 2
+}, 0, -1.25, 0, yarnGroup);
+
+const travellerClip = addMesh(yarnPart, new T.TorusGeometry(0.11, 0.032, 10, 24, Math.PI * 1.45), 0xc9a24b, {
+  metalness: 0.75,
+  roughness: 0.25
+}, 0.75, -1.25, 0, yarnGroup);
+
+// HVI Grade Calibration Swatch Collar (reflects USDA Rd / +b Colorimeter)
+const hviCollar = addMesh(yarnPart, new T.CylinderGeometry(0.56, 0.56, 0.14, 32, 1, true), COLOUR_GRADES['31-1'].badgeHex, {
+  roughness: 0.5,
+  side: T.DoubleSide
+}, 0, -1.55, 0, yarnGroup);
+
+// Multi-ply helical spun yarn bundle
+const yarnPlyMats = [];
+for (let p = 0; p < 7; p++) {
+  const pts = [];
+  const phase = (p / 7) * Math.PI * 2;
+  const isCore = p === 0;
+  for (let s = 0; s <= 40; s++) {
+    const u = s / 40;
+    const y = -1.55 + u * 3.4;
+    const funnel = u < 0.28 ? 1.45 - (u / 0.28) * 1.15 : 0.30;
+    const rad = isCore ? 0.04 : funnel;
+    const twist = u * Math.PI * 7.5 + phase;
+    pts.push(new T.Vector3(Math.cos(twist) * rad, y, Math.sin(twist) * rad));
+  }
+  const tubeGeo = new T.TubeGeometry(new T.CatmullRomCurve3(pts), 48, isCore ? 0.13 : 0.115, 10, false);
+  const plyMesh = addMesh(yarnPart, tubeGeo, COLOUR_GRADES['31-1'].yarnHex, {
+    roughness: 0.65
+  }, 0, 0, 0, yarnGroup);
+  yarnPlyMats.push(plyMesh.material);
+}
+
+/* ============================================================================
+   5. REAL-TIME 3D UPDATES FOR MATURITY, MICRONAIRE & COLOUR GRADE
+   ============================================================================ */
+function update3DFromHVI() {
+  const grade = COLOUR_GRADES[currentGradeKey];
+
+  // 1. Update Colour Grade tints across boll puffs, ginned linters, S2 cellulose, HVI ring & spun yarn
+  bollPuffMats.forEach(m => m.color.setHex(grade.bollHex));
+  linterMats.forEach(m => m.color.setHex(grade.lintHex));
+  s2Mesh.material.color.setHex(grade.lintHex);
+  hviCollar.material.color.setHex(grade.badgeHex);
+  yarnPlyMats.forEach((m, idx) => {
+    m.color.setHex(grade.yarnHex);
+    if (idx % 2 === 1) m.color.offsetHSL(0, 0, -0.04);
+  });
+
+  // 2. Rebuild cross-section wall thickness (Maturity) & outer diameter (Micronaire)
+  const lumenOuter = Math.max(0.14, 0.50 - (maturity - 0.55) * 0.62);
+  const commonOpts = {
+    yMin: -2.9, yMax: 3.1,
+    matVal: maturity,
+    micVal: micronaire
+  };
+
+  cuticleMesh.geometry.dispose();
+  cuticleMesh.geometry = buildFibreLayerGeometry({
+    ...commonOpts, outerScale: 1.06, innerScale: 1.00,
+    cutStart: 0.08 * Math.PI, cutEnd: 0.98 * Math.PI, cutYMin: -2.0, cutYMax: 2.2
+  });
+
+  primaryMesh.geometry.dispose();
+  primaryMesh.geometry = buildFibreLayerGeometry({
+    ...commonOpts, outerScale: 0.99, innerScale: 0.91,
+    cutStart: 0.14 * Math.PI, cutEnd: 0.92 * Math.PI, cutYMin: -1.8, cutYMax: 2.0
+  });
+
+  s1Mesh.geometry.dispose();
+  s1Mesh.geometry = buildFibreLayerGeometry({
+    ...commonOpts, outerScale: 0.90, innerScale: 0.81,
+    cutStart: 0.20 * Math.PI, cutEnd: 0.86 * Math.PI, cutYMin: -1.6, cutYMax: 1.8
+  });
+
+  s2Mesh.geometry.dispose();
+  s2Mesh.geometry = buildFibreLayerGeometry({
+    ...commonOpts, outerScale: 0.80, innerScale: lumenOuter + 0.02,
+    cutStart: 0.26 * Math.PI, cutEnd: 0.80 * Math.PI, cutYMin: -1.4, cutYMax: 1.6
+  });
+
+  lumenMesh.geometry.dispose();
+  lumenMesh.geometry = buildFibreLayerGeometry({
+    ...commonOpts, outerScale: lumenOuter, innerScale: Math.max(0.05, lumenOuter * 0.28),
+    yMin: -2.8, yMax: 3.0,
+    cutStart: 0.30 * Math.PI, cutEnd: 0.76 * Math.PI, cutYMin: -1.2, cutYMax: 1.4
+  });
+
+  // Scale primary lattice & yarn diameter gently with Micronaire fineness
+  const micScale = 0.88 + ((micronaire - 2.8) / 2.8) * 0.28;
+  primaryLattice.scale.set(micScale, 1, micScale);
+  yarnGroup.scale.set(micScale, 1, micScale);
+}
+
+matInput.addEventListener('input', update3DFromHVI);
+micInput.addEventListener('input', update3DFromHVI);
+gradeSelect.addEventListener('change', update3DFromHVI);
+update3DFromHVI();
+
+/* ============================================================================
+   6. POINTER DRAG ROTATION, SCROLL CAMERA INTERPOLATION & ANIMATION LOOP
+   ============================================================================ */
+const sections = [...document.querySelectorAll('section')];
+let yaw = 0.52;
+let pitch = 0.14;
+let drag = null;
+let animPhase = 0;
+let lastTime = 0;
+let currentCam = [0.2, 18.2, 0];
+let explodeFactor = 0;
+
+canvas.onpointerdown = e => {
+  drag = [e.clientX, e.clientY];
+  canvas.setPointerCapture(e.pointerId);
+};
+canvas.onpointermove = e => {
+  if (!drag) return;
+  yaw -= (e.clientX - drag[0]) * 0.008;
+  pitch = Math.max(-0.55, Math.min(0.85, pitch + (e.clientY - drag[1]) * 0.005));
+  drag = [e.clientX, e.clientY];
+};
+canvas.onpointerup = canvas.onpointercancel = () => { drag = null; };
+
+function onResize() {
+  const w = canvas.clientWidth;
+  const h = canvas.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  if (w > 700) {
+    camera.setViewOffset(w, h, -w * 0.18, 0, w, h);
+  } else {
+    camera.setViewOffset(w, h, 0, h * 0.18, w, h);
+  }
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', onResize);
+onResize();
+
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const explodeSlider = $('e');
+
+function animate(ms) {
+  const dt = Math.min((ms - lastTime) / 1000, 0.05);
+  lastTime = ms;
+
+  let activeIdx = 0;
+  let bestDist = 1e9;
+  sections.forEach((sec, idx) => {
+    const rect = sec.getBoundingClientRect();
+    const dist = Math.abs(rect.top + rect.height / 2 - window.innerHeight / 2);
+    if (dist < bestDist) {
+      bestDist = dist;
+      activeIdx = idx;
+    }
+  });
+
+  const targetV = sections[activeIdx].dataset.v.split(',').map(Number);
+  currentCam = currentCam.map((c, idx) => c + (targetV[idx] - c) * 0.07);
+
+  explodeFactor += (explodeSlider.value / 100 - explodeFactor) * 0.12;
+
+  if (!prefersReducedMotion) {
+    animPhase += dt * 1.4;
+  }
+
+  const activePartId = targetV[3];
+  parts.forEach(group => {
+    group.position.copy(group.userData.off).multiplyScalar(explodeFactor);
+    const isHighlighted = (group.userData.i === activePartId);
+    group.userData.mats.forEach(mat => {
+      mat.emissive.setHex(isHighlighted ? 0x3d2214 : 0x000000);
+      const targetOpacity = (!activePartId || isHighlighted) ? 1.0 : 0.32;
+      mat.opacity += (targetOpacity - mat.opacity) * 0.12;
+    });
+  });
+
+  // Living motion: spinning yarn, orbiting traveller, and rotating gin saw disc
+  yarnGroup.rotation.y = animPhase * 0.55;
+  ginDisc.rotation.z = animPhase * 0.9;
+  travellerClip.position.set(
+    Math.cos(animPhase * 2.2) * 0.75,
+    -1.25,
+    Math.sin(animPhase * 2.2) * 0.75
+  );
+  travellerClip.rotation.y = -animPhase * 2.2;
+
+  fibrilMat.opacity = (!activePartId || activePartId === 4) ? 0.72 : 0.18;
+
+  const dist = currentCam[1] * (window.innerWidth < 700 ? 1.32 : 1.0);
+  const targetY = currentCam[0];
+  const orbitYaw = yaw + currentCam[2];
+
+  camera.position.set(
+    Math.sin(orbitYaw) * Math.cos(pitch) * dist,
+    targetY + Math.sin(pitch) * dist,
+    Math.cos(orbitYaw) * Math.cos(pitch) * dist
+  );
+  camera.lookAt(0, targetY, 0);
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(animate);
+}
+
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>

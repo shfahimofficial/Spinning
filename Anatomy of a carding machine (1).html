@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anatomy of a carding machine</title>
+<meta name="claude:search" content="An interactive 3D cutaway of a revolving flat carding machine for cotton. Scroll from feed chute to sliver can, drag to rotate, pull the parts apart, and calculate production from delivery speed and sliver count.">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#e9e7ee;--ink:#1e1a33;--soft:#55506e;--accent:#9a3b63;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#191530;--ink:#f1eff8;--soft:#b3aecb;--accent:#ff94bd;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#191530;--ink:#f1eff8;--soft:#b3aecb;--accent:#ff94bd;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 18px/1.55 Newsreader,Georgia,serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+main{position:relative;pointer-events:none}
+section{min-height:100vh;display:flex;align-items:flex-end;padding:0 5vw 9vh}
+section div{max-width:30rem;pointer-events:auto;background:color-mix(in srgb,var(--bg) 85%,transparent);padding:14px 18px}
+h1,h2{font-weight:500;line-height:1.08;margin:0 0 .5rem}h1{font-size:clamp(2.2rem,5vw,3.6rem)}h2{font-size:1.8rem}
+p{margin:.4rem 0}ul{padding-left:1.1rem;margin:.4rem 0;color:var(--soft);font-size:.95em}
+input{width:100%;accent-color:var(--accent)}
+.hero{align-items:flex-start;padding-top:8vh}.hero div{background:none;max-width:40rem}b{font-weight:500;color:var(--accent)}
+#ex{position:fixed;right:4vw;top:calc(12px + env(safe-area-inset-top,0px));width:min(200px,45vw);z-index:2;font-size:.95rem}
+@media(max-width:700px){section{padding:0 12px 20px}section div{font-size:15px}h2{font-size:1.35rem}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="3D cutaway of a carding machine. Drag to rotate."></canvas>
+<main>
+<section class="hero" data-v="1.6,0,29,0,1"><div><h1>Anatomy of a carding machine</h1><p>Carding opens tufts into individual fibres, removes trash, neps and some short fibre, and delivers a continuous rope called sliver.</p></div></section>
+<section data-v="1,0,26,0,0"><div><h2>Inside the machine</h2><p>With the covers off, the path runs from left to right: feed, licker-in, cylinder and flats, doffer, web condensing and coiler.</p></div></section>
+<section data-v="-5.8,.3,11,1,0"><div><h2>Chute feed and feed roller</h2><p>The chute forms an even mat of tufts. The feed roller presses it against the feed plate and pushes it slowly forward.</p><ul><li>Evenness here decides sliver evenness</li></ul></div></section>
+<section data-v="-3.8,-.2,9,2,0"><div><h2>Licker-in (taker-in)</h2><p>A saw-tooth roller that combs the mat into small tufts. Mote knives below it knock out heavy trash.</p><ul><li>About 250 mm diameter</li><li>About 800 to 2,000 rpm</li></ul></div></section>
+<section data-v="0,.3,13,3,0"><div><h2>Main cylinder</h2><p>The heart of the card. It strips fibre from the licker-in and carries it past the flats.</p><ul><li>Commonly about 1,290 mm diameter</li><li>About 300 to 900 rpm</li><li>Covered in fine metallic card wire</li></ul></div></section>
+<section data-v="0,2.6,11,4,0"><div><h2>Revolving flats</h2><p>Wire-covered bars form an endless chain over the cylinder. The wires point against each other, so fibres are worked between them into single fibres. Neps are opened and short fibre and dust are held back as flat strips.</p><ul><li>Gap to the cylinder is about 0.2 mm</li><li>They move very slowly and are cleaned on each circuit</li></ul></div></section>
+<section data-v="4.3,-.3,10,5,0"><div><h2>Doffer</h2><p>A slower roller that collects fibre from the cylinder as a thin web. Because it turns much slower, fibres condense on its surface.</p><ul><li>About 700 mm diameter</li><li>About 20 to 100 rpm</li></ul></div></section>
+<section data-v="6.8,-.5,9,6,0"><div><h2>Web doffing and calender rollers</h2><p>A stripping roller lifts the web off the doffer. Crush rollers can break up trash, then a trumpet gathers the web into sliver and calender rollers compact it.</p></div></section>
+<section data-v="9.6,-.7,12,7,0"><div><h2>Coiler and can</h2><p>The coiler lays sliver into a rotating can in neat loops, so it pulls out without tangling at the draw frame.</p></div></section>
+<section data-v="1,0,26,0,0"><div><h2>Production</h2><label>Delivery speed <b id="sv"></b><input id="s" type="range" min="80" max="400" step="10" value="200"></label><label>Sliver <b id="kv"></b><input id="k" type="range" min="3.5" max="7" step="0.1" value="5"></label><p>Output at 100% efficiency: <b id="o"></b></p><p>The animation is slowed and the model is not to scale.</p></div></section>
+</main>
+<label id="ex">Pull apart<input id="e" type="range" min="0" max="100" value="0"></label>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),T=THREE,s=$('s'),k=$('k');
+function calc(){$('sv').textContent=s.value+' m/min';$('kv').textContent=(+k.value).toFixed(1)+' ktex';$('o').textContent=(s.value*k.value*.06).toFixed(0)+' kg/h'}s.oninput=k.oninput=calc;calc();
+const cv=$('c'),R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+const S=new T.Scene(),C=new T.PerspectiveCamera(36,1,.1,200),cover=new T.Group();S.add(cover);
+S.add(new T.HemisphereLight(0xffffff,0x443366,.8));const L=new T.DirectionalLight(0xffffff,.8);L.position.set(4,8,8);S.add(L);
+const parts=[],spins=[];
+function part(i,off){const g=new T.Group();g.userData={i,off:new T.Vector3(...off),m:[]};S.add(g);parts.push(g);return g}
+function add(g,geo,c,x=0,y=0,z=0,p=g){const m=new T.MeshStandardMaterial({color:c,metalness:.4,roughness:.45,transparent:true});if(g.userData.m)g.userData.m.push(m);const o=new T.Mesh(geo,m);o.position.set(x,y,z);p.add(o);return o}
+const cyl=(a,b,h,o)=>new T.CylinderGeometry(a,b,h,40,1,o),box=(a,b,c)=>new T.BoxGeometry(a,b,c);
+const steel=0xaeb4c6,dark=0x4a4668,plum=0x8c4a78,brass=0xc9a24b,teal=0x3b8c94,cotton=0xf6efdc;
+function roller(g,x,y,r,c,speed){const w=new T.Group();w.position.set(x,y,0);g.add(w);
+add(g,cyl(r,r,3),c,0,0,0,w).rotation.x=Math.PI/2;add(g,cyl(.1,.1,3.7),dark,0,0,0,w).rotation.x=Math.PI/2;
+const n=Math.round(r*18)+6;for(let i=0;i<n;i++){const a=i/n*6.283;add(g,box(.05,.05,2.95),dark,Math.cos(a)*r,Math.sin(a)*r,0,w)}spins.push([w,speed])}
+const feed=part(1,[-2.4,0,0]);add(feed,box(.15,4,3),steel,-6.5,2.4);add(feed,box(.15,4,3),steel,-5.6,2.4).material.opacity=.4;add(feed,box(.7,3.6,2.9),cotton,-6.05,2.4);
+roller(feed,-5.25,.45,.38,plum,-.5);add(feed,box(1.3,.18,3),steel,-5.6,-.1);
+const lick=part(2,[-1.2,0,0]);roller(lick,-3.75,0,.9,brass,5);[-.35,.35].forEach(d=>add(lick,box(.5,.07,3),steel,-3.75+d,-1.15).rotation.z=d);
+const main=part(3,[0,-.8,0]);roller(main,0,0,2.8,steel,-2.5);
+const flats=part(4,[0,2.2,0]),bars=[...Array(44)].map(()=>add(flats,box(.24,.16,3.2),plum));
+[-2.3,2.3].forEach(x=>roller(flats,x,x?2.55:0,.25,dark,-1));
+function flatPos(u){const top=u<.5,q=top?u*2:(u-.5)*2,a=(top?2.45-q*1.76:.69+q*1.76),r=top?3.45:2.95;return[Math.cos(a)*r,Math.sin(a)*r,a-1.5708]}
+const dof=part(5,[1.4,0,0]);roller(dof,4.25,-.35,1.4,teal,.6);
+const web=part(6,[2.8,0,0]);roller(web,6,-.35,.3,brass,-2);roller(web,6.8,-.1,.25,steel,2);roller(web,6.8,-.62,.25,steel,-2);
+add(web,new T.CylinderGeometry(.08,.35,.5,20,1,true),brass,7.45,-.35).rotation.z=-Math.PI/2;roller(web,8,-.1,.25,dark,2);roller(web,8,-.62,.25,dark,-2);
+const coil=part(7,[4,0,0]);add(coil,box(2.2,.5,2.4),dark,9.9,1.2);add(coil,cyl(.2,.2,.8),steel,8.8,1.2);
+add(coil,cyl(1.25,1.25,3.4,true),teal,9.9,-1.9).material.side=2;
+const loops=new T.Group();loops.position.set(9.9,-3.2,0);coil.add(loops);
+for(let i=0;i<14;i++){const a=i*.9;add(coil,new T.TorusGeometry(.6,.09,8,30),cotton,Math.cos(a)*.45,i*.16,Math.sin(a)*.45,loops).rotation.x=Math.PI/2}
+// covers and frame
+function panel(sh,d,c,z=-d/2){return add(cover,new T.ExtrudeGeometry(sh,{depth:d,bevelThickness:.12,bevelSize:.12,bevelSegments:3,curveSegments:24}),c,0,0,z)}
+function rr(x,y,w,h,q=.25){const p=new T.Shape();p.moveTo(x+q,y);p.lineTo(x+w-q,y);p.quadraticCurveTo(x+w,y,x+w,y+q);p.lineTo(x+w,y+h-q);p.quadraticCurveTo(x+w,y+h,x+w-q,y+h);p.lineTo(x+q,y+h);p.quadraticCurveTo(x,y+h,x,y+h-q);p.lineTo(x,y+q);p.quadraticCurveTo(x,y,x+q,y);return p}
+const light=0xdcdae4,ink=0x231f3a,hood=new T.Shape();
+hood.moveTo(-4.7,-.8);hood.lineTo(-4.7,.8);hood.quadraticCurveTo(-3.5,1.1,-3.2,2.3);hood.quadraticCurveTo(0,4.9,3.2,2.3);hood.quadraticCurveTo(3.7,1.2,5.4,1);hood.lineTo(5.4,-.8);
+panel(hood,3.6,plum);
+panel(rr(-4.7,-3.1,13.3,2),3.6,light);
+panel(rr(5.6,-.8,3,1.6),3.4,dark);
+panel(rr(-6.9,-3.1,1.9,7.8),3.2,light);
+panel(rr(-6.55,.9,1.2,3.2),.05,ink,1.75);
+for(let i=0;i<22;i++)add(cover,new T.SphereGeometry(.2,8,8),cotton,-6.35+(i*.37)%.8,1.2+i*.125,1.82);
+panel(rr(-2.5,1,5,1.7,.6),.05,ink,1.95);
+for(let i=0;i<9;i++)add(cover,box(.07,1.45,.05),steel,-2+i*.5,1.85,2.14);
+[-4.4,-1.1,2.2,5.5].forEach(x=>{panel(rr(x,-2.9,2.9,1.6,.15),.04,0xc9c6d6,1.93);add(cover,box(.6,.1,.1),ink,x+1.45,-1.6,2.12)});
+add(cover,box(13,.14,.05),plum,1.95,-1.05,1.96);
+panel(rr(6.1,-.55,1.8,1.1,.1),.05,ink,1.85);add(cover,box(1.1,.7,.05),0x7fe0d8,6.75,0,2.04);add(cover,new T.SphereGeometry(.13,16,12),0xd9453f,7.6,0,2.05);
+add(cover,cyl(.06,.06,1.8),steel,4.4,2.4);[0x58c27d,0xe8b84a,0xd9453f].forEach((c,i)=>add(cover,cyl(.18,.18,.3),c,4.4,3.3+i*.32));
+panel(rr(8.8,.7,2.3,1.5,.6),2.6,plum);add(cover,cyl(.25,.25,1.2),steel,8.9,.2);
+add(cover,cyl(1.25,1.25,3.6),teal,10,-2);[-.25,-3.75].forEach(y=>add(cover,new T.TorusGeometry(1.25,.09,10,40),steel,10,y).rotation.x=Math.PI/2);
+add(cover,new T.TorusGeometry(.65,.2,10,30),cotton,10,-.15).rotation.x=Math.PI/2;
+[-4.2,0,4,8].forEach(x=>add(cover,cyl(.22,.3,.6),ink,x,-3.5,1.4));
+add(cover,box(19,.06,5.6),0x8d89a6,1.8,-3.86);
+// fibre flow
+const P=[[-6.05,4.3],[-6,.4],[-5.1,.05],[-4.6,-.3],[-3.75,-.98],[-2.82,0]];
+for(let a=180;a>=0;a-=20)P.push([Math.cos(a*Math.PI/180)*2.86,Math.sin(a*Math.PI/180)*2.86]);
+P.push([2.85,-.3],[3.4,-1.35],[4.25,-1.8],[5.2,-1.35],[5.7,-.4],[6.8,-.36],[8,-.36],[8.8,1.2],[9.9,1],[9.9,-1]);
+const curve=new T.CatmullRomCurve3(P.map(p=>new T.Vector3(p[0],p[1],0)),false,'centripetal');
+const N=420,pos=new Float32Array(N*3),fg=new T.BufferGeometry();fg.setAttribute('position',new T.BufferAttribute(pos,3));
+const fm=new T.PointsMaterial({color:0xfff3c4,size:.13,transparent:true}),pts=new T.Points(fg,fm);pts.frustumCulled=false;S.add(pts);
+const secs=[...document.querySelectorAll('section')];
+let yaw=.25,pitch=.1,drag,t=0,last=0,e=0,cur=[1,0,27];
+cv.onpointerdown=v=>{drag=[v.clientX,v.clientY];cv.setPointerCapture(v.pointerId)};
+cv.onpointermove=v=>{if(!drag)return;yaw-=(v.clientX-drag[0])*.008;pitch=Math.max(-.5,Math.min(.9,pitch+(v.clientY-drag[1])*.005));drag=[v.clientX,v.clientY]};
+cv.onpointerup=cv.onpointercancel=()=>drag=null;
+function size(){const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.setViewOffset(w,h,0,h*.17,w,h)}addEventListener('resize',size);size();
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function frame(ms){const dt=Math.min((ms-last)/1000,.05);last=ms;if(!still)t+=dt*s.value/200;
+let n=0,best=1e9;secs.forEach((q,i)=>{const b=q.getBoundingClientRect(),d=Math.abs(b.top+b.height/2-innerHeight/2);if(d<best){best=d;n=i}});
+const v=secs[n].dataset.v.split(',').map(Number);cur=cur.map((c,i)=>c+(v[i]-c)*.07);
+cover.visible=!!v[4];$('ex').style.display=v[4]?'none':'';
+const W=cv.clientWidth,H=cv.clientHeight;C.setViewOffset(W,H,0,v[4]?-H*.12:H*.17,W,H);e+=($('e').value/100-e)*.12;
+parts.forEach(g=>{g.visible=!v[4];g.position.copy(g.userData.off).multiplyScalar(e);g.userData.m.forEach(m=>{const on=g.userData.i==v[3];m.emissive.setHex(on?0x45152c:0);const o=!v[3]||on?1:.25;m.opacity=m.side==2?o*.5:o})});
+spins.forEach(([w,q])=>w.rotation.z=t*q);loops.rotation.y=t*.6;
+bars.forEach((b,i)=>{const p=flatPos((i/44+t*.012)%1);b.position.set(p[0],p[1],0);b.rotation.z=p[2]});
+for(let i=0;i<N;i++){const p=curve.getPointAt((i/N+t*.04)%1);pos[i*3]=p.x;pos[i*3+1]=p.y;pos[i*3+2]=((i*.618)%1-.5)*(p.x>7?.2:2.8)}
+fg.attributes.position.needsUpdate=true;pts.visible=!v[4];fm.opacity=Math.max(0,1-e*4);
+const fit=Math.max(1,(cur[2]>20?1.5:1)/C.aspect),d=cur[2]*fit;
+const a=yaw+(v[4]?.2:0);C.position.set(cur[0]+Math.sin(a)*Math.cos(pitch)*d,cur[1]+Math.sin(pitch)*d,Math.cos(a)*Math.cos(pitch)*d);C.lookAt(cur[0],cur[1],0);
+R.render(S,C);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
